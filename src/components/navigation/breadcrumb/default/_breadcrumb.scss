@@ -1,0 +1,72 @@
+// Breadcrumb around DNN's CleanerMarkup breadcrumb
+// (<nav class="dnnBreadcrumb" aria-label><ol> ... <li aria-current="page">).
+// Plain variant: underlined links, a decorative "/" between items (hidden
+// from screen readers), the current page set apart by weight, not colour alone.
+.bond-breadcrumb {
+  padding: var(--bond-space-3) 0 0;
+  font-size: var(--bond-font-size-sm);
+}
+
+.bond-breadcrumb .dnnBreadcrumb ol {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--bond-space-1) var(--bond-space-2);
+  align-items: center;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.bond-breadcrumb .dnnBreadcrumb li {
+  display: flex;
+  gap: var(--bond-space-2);
+  align-items: center;
+  min-width: 0;
+}
+
+// Decorative divider: empty alternative text keeps it out of the
+// accessibility tree; the first declaration is for browsers without the
+// "/ alt" syntax (they would drop the whole declaration).
+.bond-breadcrumb .dnnBreadcrumb li + li::before {
+  color: var(--bond-color-text-muted);
+  content: "/";
+  content: "/" / "";
+}
+
+.bond-breadcrumb__link {
+  color: var(--bond-color-text-muted);
+}
+
+// Long ancestor titles stay on one line with an ellipsis (the full title
+// stays in the DOM: name, find-in-page, copy) and expand on hover or
+// keyboard focus. The current page is never truncated.
+.bond-breadcrumb li:not([aria-current]) .bond-breadcrumb__link {
+  display: inline-block;
+  max-width: min(18em, 100%);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.bond-breadcrumb li:not([aria-current]) .bond-breadcrumb__link:is(:hover, :focus-visible) {
+  max-width: 100%;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .bond-breadcrumb li:not([aria-current]) .bond-breadcrumb__link {
+    transition: max-width var(--bond-duration) var(--bond-ease);
+  }
+}
+
+.bond-breadcrumb .dnnBreadcrumb [aria-current="page"] .bond-breadcrumb__link {
+  font-weight: var(--bond-font-weight-medium);
+  color: var(--bond-color-text);
+  text-decoration: none;
+}
+
+// Forced colours: an underline marks the current page (colour is replaced).
+@media (forced-colors: active) {
+  .bond-breadcrumb .dnnBreadcrumb [aria-current="page"] .bond-breadcrumb__link {
+    text-decoration: underline;
+  }
+}

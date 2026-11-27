@@ -1,90 +1,32 @@
-# DNN integration
+# DNN integration facts
 
-Target: **DNN Platform 10.x** (`coreVersion 10.00.00`). Behaviour verified
-against DNN source (develop branch) and a local DNN 10.4.0 installation.
+Verified against the DNN Platform sources (10.0.0 and develop, 10.4.x). Each
+fact explains a rule or a design choice in this repository.
 
-## Skins, layouts, containers
+| Fact | Consequence here |
+| --- | --- |
+| DNN adds controls to the skin (control panel, resources). A control with inline `<% %>` blocks then throws "The Controls collection cannot be modified", which DNN shows as a 503 "No sites currently exist". | No code blocks anywhere (BOND310). Logic lives in `src/core/controls/*.ascx` server code only (BOND309). |
+| `Skin.LoadPanes()` iterates only the skin's **direct** child controls. | Panes are direct children of the layout, never inside a `runat="server"` element (BOND325) or a user control/component (BOND326). |
+| Modules whose pane does not exist are placed in `ContentPane`. | Every layout and container has a `ContentPane` (BOND313). All layouts share pane names. |
+| DNN registers `<skin>/skin.css` (priority 15) and `<skin>/<layout>.css` (20) automatically. | `skin.css` is never included again (BOND316); `splash.css` is loaded by DNN on the splash layout only. |
+| `?cdv=<CRM version>` is appended to every registered resource; installing a package increments it. | Stable file names; after editing files by hand, increment the version (Settings > Servers). |
+| DNN 10.0–10.2 `DnnCssInclude`/`DnnJsInclude` derive from the Client Dependency Framework; later 10.x from DNN's own ResourceManager. | Controls use only `FilePath`, `PathNameAlias`, `Priority`, `ForceProvider`; compile-checked against both 10.0.0 and 10.4.1. |
+| `dnn:TEXT` reads `App_LocalResources/<layout file>.resx` (per layout). | Bond uses its own `<bond:Text>`, reading one `Bond.resx` (site overrides via the language editor: `Bond.Portal-<id>.resx`). |
+| `Localization.GetString` appends `.Text` only to keys without a dot. | Bond.resx stores `SkipLink.Text` but `Nav.Main`; the build applies the same rule (BOND335). |
+| `Globals.IsAdminSkin()`: `?ctl=login` without `mid` renders in the current page's skin. | Auth styles apply on every layout; `bond:Theme` adds `bond-auth-page`. Dedicated login page recommended. |
+| `<body id="Body" runat="server">` in `Default.aspx`. | `bond:Theme` sets classes and data attributes on it in `PreRender`. |
+| DNN 10 manages the canonical link, title, description and robots (`PageService`, Page Settings > SEO). | The theme does not duplicate them; it adds Open Graph and JSON-LD only. |
+| Breadcrumb `CleanerMarkup="true"` (DNN 10) renders `<nav aria-label><ol>` with schema.org microdata and `aria-current`. | Breadcrumb component uses it; separators in CSS. |
+| Logo `InjectSvg="true"` inlines SVG logos. | Headers use it; set an SVG logo in Site Settings. |
+| DNN renders `LinkButton`s (login, search, register) as `javascript:__doPostBack` links. | A DNN limitation; browser tests report them separately from theme markup. |
+| DNN's `default.css` is unlayered with an element reset (`div{padding:0}`, `a{color}`) and floats form labels at 32%. | Bond CSS is unlayered (no `@layer`); auth styles reset the floated labels with one `.bond-theme` scope. |
+| DNN Cleanup components delete listed files on upgrade; nothing else is deleted. | Release snapshots drive Cleanup; client paths are never listed. |
+| A skin folder's layouts are the `.ascx` files at its root. | Client layouts go at the root as `custom-*.ascx` (reserved prefix). |
+| DDRMenu resolves `MenuStyle` relative to the skin folder and needs `menudef.xml`. | Menus in `menus/<name>/`; BOND319–322. |
 
-| DNN concept | In this repo | Installed to |
-| --- | --- | --- |
-| Skin package (theme) | `themes/<id>/` | `Portals/_default/Skins/<skinName>/` |
-| Layout (`.ascx` at skin root) | `themes/<id>/skin/*.ascx` | same folder, root |
-| Partials | `themes/<id>/skin/partials/` + overlay from `@bond/dnn/skin/partials/` | `partials/` |
-| DDRMenu templates | `skin/menus/<name>/{*.cshtml, menudef.xml}` | `menus/<name>/` |
-| Container | `themes/<id>/containers/*.ascx` | `Portals/_default/Containers/<containerName>/` |
+## Koi and 2sxc
 
-A layout must: include `partials/_registers.ascx` (the one `<%@ Control %>`
-directive plus registrations, shared via `@bond/dnn`), include
-`partials/_includes.ascx`, contain no code render blocks, and contain a
-`<div id="ContentPane" runat="server">`. Panes are any `div/section/main/…`
-with `runat="server"` and an id (DNN `Skin.LoadPanes()`).
-
-## Page-level layouts
-
-DNN lets every page choose its layout (Page Settings → Appearance), and pages
-may even use layouts from different themes.
-
-- **CSS:** DNN registers `skin.css` on every layout of the theme and
-  `<layout>.css` only on that layout. So `splash.css` (shared, from `@bond/splash`) and
-  `dashboard.css` (DZP) never load elsewhere (test G4).
-- **JS:** `resources/js/theme.js` is included from `_includes.ascx` on every
-  layout. Every initialiser is a no-op when its markup is absent. A layout that
-  needs more JS includes its own script (`dashboard.ascx` →
-  `resources/js/dashboard.js`), so other pages never download it.
-- **Sharing:** `skin.css`/`theme.js` are one cached file per theme across all
-  its layouts. Build-time sharing (`@bond/*` bundled into each theme) is
-  separate from browser-time sharing, which happens within a theme only.
-
-## Client resources
-
-- DNN 10.2+ replaced ClientDependency with `IClientResourceController`
-  (`DotNetNuke.Web.Client.ResourceManager.dll` ships in 10.4). It **does not
-  bundle or minify**, so themes must ship optimised assets (we do).
-- URLs get `?cdv=<CRM version>`. The version increments on every package
-  upgrade or repair install (`Installer.Install`), and in debug mode a
-  timestamp is used. Theme file names are stable on purpose (ADR-5).
-- `DnnJsInclude … ForceProvider="DnnFormBottomProvider"` puts scripts at the
-  end of the form: non-blocking, and after ASP.NET AJAX (`Sys.WebForms`) is available.
-- Duplicates are removed by resolved path, so including the same file twice is harmless but wasteful.
-
-## WebForms lifecycle
-
-Modules such as Login render inside UpdatePanels. Partial postbacks replace
-their DOM, so enhancements must re-run: `onDnnReady(fn)` (from
-`@bond/dnn/ready.js`) runs `fn` on DOMContentLoaded and on every
-`Sys.WebForms.PageRequestManager` `endRequest`. Initialisers must be idempotent.
-
-The auth card never re-implements authentication. It mirrors input into
-DNN's hidden controls and clicks DNN's own `cmdLogin`/`cmdSendPassword`, so
-`__doPostBack`, validators, captcha and auth providers keep working. If DNN's
-markup changes, it leaves the native form alone.
-
-## Edit mode and administration
-
-Nothing in the themes targets `.dnnEditState`, the Persona Bar (an iframe),
-action menus or module settings. The sticky header uses `z-index: 50`, far
-below DNN's admin chrome. `default.css` rules for admin UI keep working
-because theme CSS is scoped (test G1 compares DNN form/grid/action styles with
-and without the theme).
-
-## Installing several themes on one site
-
-Themes coexist because their identities differ (package name, skin folder,
-container folder, CSS prefix; checked by `bond check`). Containers can be used
-under another theme's skin, so container CSS must not define tokens and must
-use `var()` fallbacks.
-
-## Validation rules
-
-See [build-system.md](build-system.md#validation-rules-dnn-specific).
-
-## Known limits
-
-- The fixture pages in `tests/visual` approximate DNN's rendered HTML. They
-  verify CSS/JS behaviour against the real `default.css`, but are not a
-  substitute for the real-DNN suite in `tests/e2e` (run it against a local site).
-- Razor conditional attributes (`target="@x"` omitted when `x` is null) are
-  used in DDRMenu templates. They are supported by the Web Pages 3 Razor
-  engine DNN uses, but have not been exercised on a live DNN site in this repo yet.
-- Strict CSP is not achievable on WebForms DNN (inline `__doPostBack`, script
-  blocks from core). See [security.md](security.md#content-security-policy).
+`koi.json` declares `"cssFramework": "bs5"`: 2sxc apps pick their Bootstrap 5
+editions. Bootstrap's JavaScript is optional (`"bootstrapJs": true`) because
+most pages do not need it. `bond:Theme` loads 2sxc's Quick-Edit control on
+empty pages when 2sxc is installed (`sxcQuickEdit`).

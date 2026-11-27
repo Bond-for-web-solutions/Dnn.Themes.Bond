@@ -1,0 +1,37 @@
+@using DotNetNuke.Web.DDRMenu;
+@inherits DotNetNuke.Web.Razor.DotNetNukeWebPage<dynamic>
+@*
+  Bond Theme - section navigation for the sidebar layout (pages below the
+  current top-level page). Nested lists, the current page marked with
+  aria-current. Markup contract: tests/fixtures/menus/sub.html.
+*@
+@helper RenderNodes(dynamic nodes, int level) {
+    <ul class="bond-subnav__list bond-subnav__list--level-@level">
+        @foreach (var node in nodes)
+        {
+            bool isCurrent = (bool)node.Selected;
+            bool inPath = (bool)node.Breadcrumb;
+            string target = (string)node.Target;
+            string targetAttr = string.IsNullOrEmpty(target) ? null : target;
+            string relAttr = target == "_blank" ? "noopener" : null;
+            <li class="bond-subnav__item@(inPath ? " bond-subnav__item--active" : "")">
+                @if ((bool)node.Enabled)
+                {
+                    <a class="bond-subnav__link" href="@node.Url" target="@targetAttr" rel="@relAttr" aria-current="@(isCurrent ? "page" : null)">@node.Text</a>
+                }
+                else
+                {
+                    <span class="bond-subnav__link bond-subnav__link--disabled">@node.Text</span>
+                }
+                @if (node.HasChildren())
+                {
+                    @RenderNodes(node.Children, level + 1)
+                }
+            </li>
+        }
+    </ul>
+}
+@if (Model.Source.root.HasChildren())
+{
+    @RenderNodes(Model.Source.root.Children, 1)
+}

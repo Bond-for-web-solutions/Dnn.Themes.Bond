@@ -1,0 +1,87 @@
+// Back-to-top link: hidden at the top of the page, shown once the visitor
+// scrolls down. Without JavaScript it is a normal, always visible link to
+// #bond-main. Where the browser supports scroll-state container queries the
+// root scroller drives it in CSS (no scroll listener); elsewhere
+// back-to-top.js toggles .is-visible from an IntersectionObserver.
+// The footer reserves room for it (footers/base) so it never covers the
+// last links at the bottom of the page.
+
+// Hidden state; it slides in from below only without a reduced-motion wish.
+@mixin bond-back-to-top-hidden {
+  visibility: hidden;
+  opacity: 0;
+
+  @media (prefers-reduced-motion: no-preference) {
+    translate: 0 1rem;
+  }
+}
+
+.bond-back-to-top {
+  position: fixed;
+  inset-block-end: var(--bond-space-4);
+  inset-inline-end: var(--bond-space-4);
+  z-index: 1020;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  color: var(--bond-color-on-primary);
+  background: var(--bond-color-primary);
+  // Invisible normally; a real outline of the button in forced colours,
+  // where the background is removed.
+  border: 2px solid transparent;
+  border-radius: var(--bond-radius-pill);
+  box-shadow: var(--bond-shadow-md);
+  transition: opacity var(--bond-duration) var(--bond-ease), translate var(--bond-duration) var(--bond-ease), visibility var(--bond-duration);
+}
+
+.bond-back-to-top:hover {
+  color: var(--bond-color-on-primary);
+  background: var(--bond-color-primary-hover);
+}
+
+// Scroll-state queries (Chrome/Edge 144+): the root scroller is the container;
+// "scrollable: top" = the visitor has scrolled down.
+@supports (container-type: scroll-state) {
+  .bond-js {
+    container-type: scroll-state;
+  }
+
+  .bond-js .bond-back-to-top {
+    @include bond-back-to-top-hidden;
+  }
+
+  @container scroll-state(scrollable: top) {
+    .bond-js .bond-back-to-top {
+      visibility: visible;
+      opacity: 1;
+      translate: none;
+    }
+  }
+}
+
+// Fallback (Firefox, Safari): back-to-top.js observes the top of the page.
+@supports not (container-type: scroll-state) {
+  .bond-back-to-top[data-bond-back-to-top-ready]:not(.is-visible) {
+    @include bond-back-to-top-hidden;
+  }
+}
+
+// Fallback sentinel (back-to-top.js): a 1px marker at the top of the document.
+.bond-back-to-top__sentinel {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-start: 0;
+  width: 1px;
+  height: 1px;
+  pointer-events: none;
+}
+
+.bond-back-to-top__icon {
+  width: .65rem;
+  height: .65rem;
+  border-block-start: 2px solid currentcolor;
+  border-inline-start: 2px solid currentcolor;
+  transform: translateY(2px) rotate(45deg);
+}

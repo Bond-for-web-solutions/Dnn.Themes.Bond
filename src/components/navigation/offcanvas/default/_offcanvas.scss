@@ -1,0 +1,251 @@
+// Off-canvas navigation: a native modal <dialog> (top layer, inert page,
+// Escape, focus return). Two presentations:
+// - Panel (no JavaScript, opened natively by command="show-modal"): slides in
+//   and out of the top layer with @starting-style and discrete display/overlay
+//   transitions; closedby="any" closes it on a backdrop click.
+// - Drawer ([data-bond-offcanvas-ready], set by offcanvas.js): the dialog
+//   fills the viewport and holds a horizontal scroll-snap scroller with two
+//   stops (closed, open), so the sheet follows the finger and is swiped shut
+//   natively; the backdrop fades with the scroll position.
+
+// Backdrop opacity driven by the drawer's scroll position (0 closed, 1 open).
+// Registered so the scroll-driven animation can interpolate it.
+@property --bond-offcanvas-backdrop {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+
+.bond-offcanvas {
+  --bond-offcanvas-width: min(24rem, 100dvw - 2.5rem);
+  --bond-offcanvas-from: 100%;
+  box-sizing: border-box;
+  max-width: none;
+  max-height: none;
+  padding: 0;
+  margin: 0;
+  color: var(--bond-color-text);
+  border: 0;
+}
+
+// The sheet enters from the inline end: the left edge in right-to-left pages.
+.bond-offcanvas:dir(rtl) {
+  --bond-offcanvas-from: -100%;
+}
+
+// The page under the open dialog does not scroll, without touching <body>
+// overflow (no scrollbar jump, sticky header intact): scroll gestures inside
+// the dialog and over the backdrop are contained.
+.bond-offcanvas:modal {
+  overscroll-behavior: contain;
+}
+
+.bond-offcanvas::backdrop {
+  overflow: hidden;
+  overscroll-behavior: contain;
+}
+
+// ---- Panel (no JavaScript) ------------------------------------------------
+.bond-offcanvas:not([data-bond-offcanvas-ready]) {
+  position: fixed;
+  inset-block: 0;
+  inset-inline: auto 0;
+  width: var(--bond-offcanvas-width);
+  height: 100%;
+  background: var(--bond-color-bg);
+  box-shadow: var(--bond-shadow-lg);
+  opacity: 0;
+  translate: 0 0;
+  transition-timing-function: var(--bond-ease);
+  transition-duration: var(--bond-duration);
+  transition-property: opacity, translate, display, overlay;
+  transition-behavior: allow-discrete;
+
+  // Slide only for visitors who did not ask for less motion; they get a short fade.
+  @media (prefers-reduced-motion: no-preference) {
+    translate: var(--bond-offcanvas-from) 0;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition-duration: var(--bond-duration-fast);
+  }
+}
+
+.bond-offcanvas[open]:not([data-bond-offcanvas-ready]) {
+  opacity: 1;
+  translate: 0 0;
+
+  @starting-style {
+    opacity: 0;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    @starting-style {
+      translate: var(--bond-offcanvas-from) 0;
+    }
+  }
+}
+
+.bond-offcanvas:not([data-bond-offcanvas-ready])::backdrop {
+  background: rgb(10 14 20 / 0%);
+  transition-timing-function: var(--bond-ease);
+  transition-duration: var(--bond-duration);
+  transition-property: background-color, display, overlay;
+  transition-behavior: allow-discrete;
+}
+
+.bond-offcanvas[open]:not([data-bond-offcanvas-ready])::backdrop {
+  background: rgb(10 14 20 / 55%);
+
+  @starting-style {
+    background: rgb(10 14 20 / 0%);
+  }
+}
+
+// ---- Drawer (offcanvas.js) ------------------------------------------------
+// The dialog covers the viewport so the whole width is the swipe surface.
+.bond-offcanvas[data-bond-offcanvas-ready] {
+  inset: 0;
+  width: auto;
+  height: auto;
+  overflow: visible;
+  background: transparent;
+}
+
+// Without ::backdrop inheritance the fallback keeps a static dim.
+.bond-offcanvas[data-bond-offcanvas-ready]::backdrop {
+  background: rgb(10 14 20);
+  opacity: calc(var(--bond-offcanvas-backdrop, 1) * .55);
+}
+
+.bond-offcanvas__scroller {
+  height: 100%;
+}
+
+// Column 1: an empty spacer as wide as the viewport (the "closed" stop at
+// the scroll start); column 2: the sheet (the "open" stop at the scroll end).
+.bond-offcanvas[data-bond-offcanvas-ready] .bond-offcanvas__scroller {
+  display: grid;
+  grid-template-columns: 100% var(--bond-offcanvas-width);
+  overflow-x: scroll;
+  overscroll-behavior: none;
+  scrollbar-width: none;
+  scroll-snap-type: x mandatory;
+
+  @media (prefers-reduced-motion: no-preference) {
+    scroll-behavior: smooth;
+  }
+}
+
+.bond-offcanvas[data-bond-offcanvas-ready] .bond-offcanvas__scroller::before {
+  content: "";
+  scroll-snap-align: start;
+}
+
+.bond-offcanvas__sheet {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  // Clear of notches and system bars when the page draws edge to edge.
+  padding: env(safe-area-inset-top, 0) env(safe-area-inset-right, 0) env(safe-area-inset-bottom, 0) 0;
+  background: var(--bond-color-bg);
+}
+
+// svh: the sheet height does not jump while the mobile address bar resizes mid-swipe.
+.bond-offcanvas[data-bond-offcanvas-ready] .bond-offcanvas__sheet {
+  height: 100svh;
+  box-shadow: var(--bond-shadow-lg);
+  scroll-snap-align: end;
+}
+
+// The scroll position drives the backdrop (scroll-driven animation); without
+// it offcanvas.js writes --bond-offcanvas-backdrop from a scroll listener.
+@supports (animation-timeline: scroll()) {
+  .bond-offcanvas[data-bond-offcanvas-ready] {
+    timeline-scope: --bond-offcanvas-scroll;
+    animation: bond-offcanvas-backdrop linear both;
+    animation-timeline: --bond-offcanvas-scroll;
+  }
+
+  .bond-offcanvas[data-bond-offcanvas-ready] .bond-offcanvas__scroller {
+    scroll-timeline: --bond-offcanvas-scroll inline;
+  }
+
+  @keyframes bond-offcanvas-backdrop {
+    from {
+      --bond-offcanvas-backdrop: 0;
+    }
+
+    to {
+      --bond-offcanvas-backdrop: 1;
+    }
+  }
+}
+
+.bond-offcanvas__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--bond-space-3) var(--bond-space-4);
+  border-block-end: 1px solid var(--bond-color-border);
+}
+
+.bond-offcanvas__title {
+  margin: 0;
+  font-size: var(--bond-font-size-base);
+  font-weight: var(--bond-font-weight-heading);
+}
+
+.bond-offcanvas__close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  padding: 0;
+  color: inherit;
+  background: transparent;
+  border: 0;
+  border-radius: var(--bond-radius-sm);
+  cursor: pointer;
+  scale: 1;
+
+  @media (prefers-reduced-motion: no-preference) {
+    transition: scale var(--bond-duration-fast) var(--bond-ease);
+  }
+}
+
+.bond-offcanvas__close:hover {
+  background: var(--bond-color-surface);
+}
+
+.bond-offcanvas__close:active {
+  scale: .94;
+}
+
+// Single-colour icon: an SVG mask filled with currentcolor. forced-color-adjust
+// keeps it visible in forced-colours mode (the fill follows the forced text colour).
+.bond-offcanvas__close-icon {
+  display: block;
+  width: 1.25rem;
+  height: 1.25rem;
+  background: currentcolor;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M3.5 3.5l13 13m0-13-13 13'/%3E%3C/svg%3E") center / contain no-repeat;
+  forced-color-adjust: none;
+}
+
+.bond-offcanvas__nav {
+  flex: 1 1 auto;
+  padding: var(--bond-space-2) var(--bond-space-4);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.bond-offcanvas__footer {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--bond-space-3);
+  padding: var(--bond-space-3) var(--bond-space-4);
+  border-block-start: 1px solid var(--bond-color-border);
+}

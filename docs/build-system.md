@@ -1,168 +1,200 @@
 # Build system
 
-Everything goes through one CLI, `packages/build/bin/bond.mjs`. The terminal
-(`pnpm …`), VS Code tasks (`.vscode/tasks.json`) and GitHub Actions run the
-same commands. There is no IDE-only build logic.
-
-## Prerequisites
-
-- Both can be installed with `scripts\setup.cmd` (Windows) or `sh scripts/setup.sh`
-  (macOS/Linux): versions are read from the files below; an existing Node ≥ 22.12 is kept,
-  otherwise fnm/nvm or the checksum-verified official nodejs.org build is used (user-level, no admin).
-- Node.js **24** (`.node-version`; engines `>=22.12`).
-- pnpm **12.14.0** (`packageManager` in `package.json`):
-  install once with `npm install -g pnpm@12.14.0 --allow-scripts=pnpm` (pnpm 12 is a native
-  binary set up by its own install script, which npm skips by default), or use
-  `corepack pnpm …` on Node 22/24 without installing (Node 25+ no longer bundles Corepack).
-  On Windows PowerShell with the default *Restricted* policy, `pnpm.ps1` is blocked:
-  use the Command Prompt terminal or `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned`.
-- No MSBuild, Visual Studio or .NET SDK is needed any more.
+One CLI, `build/bin/bond.mjs`, used identically by the terminal (`pnpm …`),
+the VS Code tasks (`Ctrl+Shift+B`) and GitHub Actions. It turns the framework
+sources into **one** DNN install package: the Bond Theme skin + its containers.
 
 ## Commands
 
-| Command | CLI | VS Code task |
-| --- | --- | --- |
-| Install | `pnpm install --frozen-lockfile` | DNN: Install Dependencies |
-| **Pick a command + theme** | `pnpm menu` (arrow keys in the terminal) | **Ctrl+Shift+B**: VS Code lists the commands, then the themes |
-| Development build | `pnpm build <theme> --mode development` | — (terminal only) |
-| Any theme, production | `pnpm build <theme>` (no theme → pick from `themes/`) | DNN: Build Theme… (lists `themes/` at run time) |
-| All themes | `pnpm build:all` | DNN: Build All (Production) |
-| Watch | `pnpm dev <theme>` (`--deploy`) | — (terminal only) |
-| Clean | `pnpm clean <theme>` / `pnpm clean --all` | — (terminal only) |
-| Re-verify output | `pnpm validate` | — (terminal only) |
-| Local deploy | `pnpm deploy:local <theme>` (`--dry-run`, `--adopt`, `--prune`; site from `.env.json`) | DNN: Publish Theme Locally… |
-| Architecture checks | `pnpm check` | DNN: Check Architecture |
-| Impact analysis | `pnpm bond affected --base origin/main` | - |
-| New theme | `pnpm bond create-theme <id> --prefix <p>` | - |
-| Release snapshot | `pnpm bond snapshot <id>` | - |
+| Command | What it does |
+| --- | --- |
+| `pnpm build` | Production build → `publish/packages/Bond.Theme_<ver>_Install.zip` |
+| `pnpm build:dev` | Development build: readable CSS/JS, source maps, no ZIP (`--package` adds one) |
+| `pnpm dev` | Watch: rebuild on every change |
+| `pnpm validate` | Re-verify `publish/` (every file, the ZIP, checksums) without rebuilding |
+| `pnpm check:csharp` | Compile the server code of `controls/*.ascx` against DNN 10.0.0 and 10.4.1 at C# 5 |
+| `pnpm brand --primary "#hex"` | Client brand tokens + WCAG contrast check ([design-tokens.md](design-tokens.md#pnpm-brand)) |
+| `pnpm new:component <category>/<name> [--slot header]` | Scaffold a component ([components.md](components.md#create-a-component)) |
+| `pnpm thumbnails` | Draw the preview images DNN shows in its theme/layout/container pickers (`src/core/previews/`); run after adding a layout or container, commit the PNGs |
+| `pnpm snapshot` | Record this release's file list in `releases/` (drives DNN Cleanup on the next upgrade) |
+| `pnpm clean` | Delete the build output in `publish/` |
+| `pnpm menu` | Pick any of the above from a list |
+| `pnpm lint` · `pnpm test` · `pnpm test:browser` | See [testing.md](testing.md) |
 
-The theme pickers in VS Code are **live**: `tasks.json` stores no theme. When a picker
-opens, VS Code runs `bond list-themes`, which scans `themes/` at that moment, so a new or
-removed theme folder shows up immediately. This uses the **Tasks Shell Input** extension
-(`augustocdias.tasks-shell-input`, recommended in `.vscode/extensions.json`); without it the
-theme tasks fail with "command 'shellCommand.execute' not found". The terminal alternative
-without any extension is `pnpm build` / `pnpm menu`.
+Errors print as `file(line,col): error BONDnnn: message`; in VS Code they
+appear in the Problems panel and are clickable.
 
-VS Code tasks are `"type": "process"` and call `node` directly: no shell
-quoting (paths with spaces work), no PowerShell execution policy, and no
-`pnpm.ps1` shim. Errors are printed as
-`C:\path\file.css(12,5): error BOND123: message`, which the tasks' problem
-matcher turns into Problems-panel entries on the **source** file (not the
-temporary staging copy). Watch mode prints
-`bond: watch build started` / `finished` for the background matcher.
-
-## Development vs production
-
-| | development | production |
-| --- | --- | --- |
-| CSS/JS | readable, source maps (`.map`) | minified; no maps (shipping one is an error, BOND362) |
-| Install ZIP | **not created** (add `--package` for `…_Install-dev.zip`) | created + verified |
-| Budgets | not enforced | enforced (BOND371) |
-| Banner | `/*! DNN.Themes.Bond 1.1.0 | <sha>[+dirty] | development */` | same with `production` |
-
-## The publish/ contract
+## Pipeline
 
 ```text
-publish/<theme>/
-├── theme/
-│   ├── Skins/<skinName>/          == Portals/_default/Skins/<skinName>/ after install
-│   │   ├── default.ascx, splash.ascx, partials/, menus/, skin.doctype.xml
-│   │   ├── skin.css               theme bundle (auto-loaded by DNN, priority 15)
-│   │   ├── <layout>.css           layout bundles (auto-loaded on that layout, priority 20)
-│   │   └── resources/js/…, resources/font/…, resources/img/…, resources/vendor/<pkg>/…
-│   └── Containers/<containerName>/  == Portals/_default/Containers/<containerName>/
-├── packages/
-│   ├── <PackageName>_<MM.mm.pp>_Install.zip
-│   └── SHA256SUMS
-└── reports/
-    ├── build-manifest.json        theme, version, mode, git SHA/dirty, toolchain, lockfile hash,
-    │                              dependency content hashes, layouts, cleanup, CSS audit, budgets,
-    │                              every output with sha256 + gzip/brotli sizes
-    ├── validation.json            status, warnings
-    ├── verify.json                written by `bond validate`
-    └── last-failure.json          only after a failed rebuild (deploy refuses while present)
+bond build
+  1. stage sources          src/: core/, components/*.ascx, config/, assets/, custom/ -> custom.sample/
+  2. compile CSS            Sass (Bootstrap 5.3 subset + core + every component, dependency order)
+                            -> Lightning CSS (browser targets, minify) -> skin.css, splash.css
+  3. compile JS             esbuild -> resources/js/theme.js (core + component scripts),
+                            head.js, color-mode.js (classic IIFE scripts for DnnJsInclude)
+  4. validate               DNN rules, slots, texts, config, client-layer guarantee,
+                            file allowlist, url() resolution, secrets, size budgets
+  5. package                manifest.dnn (+ Cleanup), Resources.zip, install ZIP (deterministic)
+  6. verify                 re-read the ZIP: manifest <-> files <-> staged bytes
+  7. reports                build-manifest.json, validation.json
+  8. swap                   publish/{theme,packages,reports} (a failed build leaves the previous output intact)
 ```
 
-`publish/` is a staging area, **not** the root of the install ZIP.
+The C# compile check is a separate step (`pnpm check:csharp`, ~20 s, needs the
+.NET SDK and NuGet on first run). CI runs it on every build; run it locally
+after changing `src/core/controls/*.ascx`.
 
-## The install ZIP (matches the verified Bond 1.0 layout)
+## Output (`publish/`)
 
 ```text
-DNN.Themes.Bond_01.01.00_Install.zip
-├── manifest.dnn                generated from theme.json
-├── License.txt, ReleaseNotes.txt
-├── default.ascx, splash.ascx   every root layout, declared as <skinFile>
-├── None.ascx                   every root container, declared as <containerFile>
-├── Resources.zip               everything else in Skins/<skinName>/
-└── ContainerResources.zip      everything else in Containers/<name>/ (omitted when empty)
+theme/Skins/Bond.Theme/        exactly what DNN installs in Portals/_default/Skins/Bond.Theme
+theme/Containers/Bond.Theme/   ... and in Portals/_default/Containers/Bond.Theme
+packages/Bond.Theme_01.00.00_Install.zip  + SHA256SUMS
+reports/build-manifest.json    git SHA, toolchain, sizes, budgets, slots, Cleanup list, every output's hash
+reports/validation.json        warnings
+reports/last-failure.json      only after a failed build; `validate` fails while it exists
 ```
 
-DNN's SkinInstaller copies declared `.ascx` files verbatim. Only `.htm/.html`
-skins are parsed (verified in `SkinFileProcessor`), so include-based layouts
-are safe.
+`publish/` is generated: never edit it, fix the source and rebuild. It holds
+only `theme/`, `packages/` and `reports/`: the build stages in `publish/.staging/` and deletes it when
+it finishes, and the C# check keeps its NuGet/obj cache in
+`node_modules/.cache/bond/csharp/`.
 
-## Pipeline guarantees
+## Determinism and versions
 
-- **Fail fast, fail clearly.** Any compile error, validation rule or package
-  verification failure exits 1 with a BOND code. The previous good
-  `publish/<theme>` stays untouched, and `reports/last-failure.json` marks it as stale.
-- **Atomic.** Builds happen in `publish/.staging/<id>-*` and are renamed into
-  place only on success. On Windows, Defender briefly locks fresh ZIPs, so the
-  rename retries for up to 20 s and then falls back to copy+delete. Bond's
-  production build takes ~6 s locally because of this; Linux takes under 2 s.
-- **Deterministic.** Sorted ZIP entries, timestamps from `SOURCE_DATE_EPOCH`
-  or the HEAD commit time, LF-normalised text, a fixed toolchain. Only
-  `reports/` contains wall-clock data. Byte-identical output requires the same
-  Node major (zlib) and lockfile.
-- **Assets are tree-shaken.** Only files referenced from CSS `url()` are
-  copied (Bond: 10 of 16 font files; six were byte-identical duplicates).
-  Theme assets live in `themes/<id>/assets/` and map to `resources/…`; shared
-  package assets map to `resources/vendor/<pkg>/…`.
+- ZIPs are byte-identical for the same commit, lockfile and Node version on
+  Windows and Linux: sorted entries, LF-normalised text, timestamps from
+  `SOURCE_DATE_EPOCH` or the commit time. CI compares both platforms.
+- The version is `bond.config.json` → `version` (semver, no pre-release tags:
+  DNN cannot express them). `1.2.3` becomes DNN `01.02.03`.
+- DNN busts browser caches with `?cdv=<client resource version>`, which every
+  package install increments. File names stay stable (no content hashes).
 
-## Shared layouts (package `skinOverlay` + `bond.styles`)
+## Releases and upgrades of the core
 
-A shared package can ship a whole layout to every theme that depends on it.
-`@bond/splash` does this for `splash.ascx` ("website under construction"):
+1. Bump `version` in `bond.config.json`, update `src/package/ReleaseNotes.txt`.
+2. `pnpm build && pnpm validate && pnpm check:csharp && pnpm test && pnpm test:browser`.
+3. `pnpm snapshot` → commit `releases/<ver>.files.json` with the release.
+4. Tag `v<version>`; the Release workflow builds, attests and drafts the GitHub release.
 
-```json
-"bond": { "layer": 2, "skinOverlay": "skin", "styles": { "splash.css": "src/splash.css" } }
-```
-
-- `skinOverlay` copies `skin/splash.ascx` to the skin root, so DNN offers it as a layout.
-- `bond.styles` makes the build compile `src/splash.css` to `<skin>/splash.css` for every
-  dependent theme, with the same audit and budgets as theme CSS. DNN loads it only on that layout.
-- A theme replaces either one with its own `skin/splash.ascx` or a `theme.json` `styles`
-  entry with the same output name (logged as BOND202).
-- `bond check` rejects a malformed `bond.styles` entry (BOND912).
-
-The splash reads none of the theme's tokens and brings its own font and logo, so it looks
-the same in every theme (integration test "shared splash", visual test "shared splash looks
-the same in every theme"). To use it while a site is being built: DNN → Settings → Site
-Settings → default page layout `splash` (or per page: Page Settings → Appearance).
+The next build compares the current files with every older snapshot and
+emits a DNN **Cleanup** component for files the core no longer ships, so an
+upgrade removes them. Client paths (`custom/`, root `custom-*.ascx`) are never
+put in a Cleanup list, even if an old snapshot names them. See
+[upgrading.md](upgrading.md).
 
 ## Validation rules (DNN-specific)
 
-| Code | Rule | Why |
-| --- | --- | --- |
-| BOND310 | no `<% %>`, `<%= %>`, `<%: %>`, `<%# %>` in layouts/partials/containers | DNN injects controls; ASP.NET then throws "Controls collection cannot be modified", shown as a misleading 503 "No sites currently exist" |
-| BOND311/312 | exactly one `<%@ Control %>`, correct `Inherits` | parser error / wrong base class |
-| BOND313 | `ContentPane` exists (opt-out: `layoutsWithoutContentPane`) | modules fall back to ContentPane |
-| BOND315 | every `dnn:` tag is registered | parser error |
-| BOND316/317 | `DnnCssInclude`/`DnnJsInclude` targets exist (case-sensitive); no second `skin.css` | 404 / double load |
-| BOND319–322 | `MenuStyle` folders have `menudef.xml` and its template | DDRMenu: "Illegal characters in path" |
-| BOND330–332 | no inline handlers, inline scripts, `javascript:` URLs | strict CSP compatibility |
-| BOND340 | root CSS that DNN won't auto-load | dead file |
-| BOND350–354 | compiled CSS audit | see [css-architecture.md](css-architecture.md) |
-| BOND360–364 | secrets, file types outside the allowlist (no `.aspx/.ashx/.config`/scripts/binaries), source maps in prod, `web.config`, unresolved `url()` | supply chain / correctness |
-| BOND999 | unexpected exception (I/O, lock, bug) | still marks `publish/<id>` stale; other themes keep building |
-| BOND371 | size budgets | performance |
-| BOND520–526 | ZIP ↔ manifest ↔ staged files | installability |
+Every rule exists because of a real failure mode on a DNN site. The
+integration test `tests/integration/rules.test.mjs` proves each guard rail fires.
 
-## Watch mode and hot reload
-
-`bond watch <id>` rebuilds on changes in the theme or any shared package in its
-dependency closure. `--deploy` copies each successful build to the configured
-local site. There is **no hot module replacement**: IIS renders the ASCX
-server-side and DNN serves the CSS. With the DNN host setting *Debug Mode* on,
-the resource manager uses a timestamp instead of the CRM version, so a browser
-refresh shows the new CSS/JS. `.ascx`/`.cshtml` edits need no app-pool recycle.
+| Code | Rule |
+| --- | --- |
+| BOND001 | Generic build error |
+| BOND002 | Invalid command line |
+| BOND003 | Menu cancelled / no input |
+| BOND010 | Refused to delete outside the expected folder (safety guard) |
+| BOND020 | Version is not plain MAJOR.MINOR.PATCH, or a part > 99 |
+| BOND021 | Required `bond.config.json` → `dnn` field missing |
+| BOND022 | DNN package/skin/container name with unsafe characters |
+| BOND023 | `dnn.coreVersion` must look like `10.00.00` |
+| BOND030 | `bond brand`: invalid colour or radius |
+| BOND040 | `new-component`: invalid id |
+| BOND041 | `new-component`: component already exists |
+| BOND042 | `new-component`: unknown slot |
+| BOND043 | `new-component`: slot variant in the wrong folder |
+| BOND110 | Sass error |
+| BOND111 | CSS (Lightning CSS) error |
+| BOND112 | Sass/CSS warning |
+| BOND121 | `url()` points outside the theme |
+| BOND130 | JavaScript bundling error |
+| BOND131 | JavaScript bundling warning |
+| BOND150 | .NET SDK missing for the C# compile check |
+| BOND201 | Two files differ only in letter case (IIS/Windows treat them as one) |
+| BOND202 | Two sources produce the same output file |
+| BOND203 | `src/core/layouts/` may only contain layout `.ascx` files |
+| BOND204 | A layout or container has no preview image for the DNN pickers: run `pnpm thumbnails` (drawings in `build/lib/thumbnails.mjs`) |
+| BOND300 | No layouts |
+| BOND301 | `<!--#include-->` cycle |
+| BOND302 | Virtual include (outside the theme, cannot be validated) |
+| BOND303 | Include escapes the theme folder |
+| BOND304 | Include not found (letter case) |
+| BOND305 | `<%@ Register Src>` does not resolve to a file in the theme |
+| BOND309 | Server code (`<script runat="server">`) outside `controls/` |
+| BOND310 | Inline code render block `<% %>` (DNN then fails with a misleading 503) |
+| BOND311 | Not exactly one `<%@ Control %>` directive |
+| BOND312 | Wrong `Inherits` (layout: Skin, container: Container, component: UserControl) |
+| BOND313 | Layout/container without `ContentPane` |
+| BOND314 | Duplicate server id |
+| BOND315 | Tag used but not registered |
+| BOND316 | `skin.css` included again (DNN registers it automatically) |
+| BOND317 | `DnnCssInclude`/`DnnJsInclude` file does not exist |
+| BOND318 | Include outside the theme (runtime dependency on another extension) |
+| BOND319 | `MenuStyle` without `menudef.xml` (DDRMenu: "Illegal characters in path") |
+| BOND320 | Menu folder with a template but no `menudef.xml` |
+| BOND321 | `menudef.xml` without `<template>` |
+| BOND322 | `menudef.xml` template file missing |
+| BOND325 | Pane nested inside another `runat="server"` element (DNN never finds it) |
+| BOND326 | Pane inside a component/control (DNN only finds panes in the layout) |
+| BOND327 | `<bond:Slot>`: missing attribute, invalid name, or default variant without its `.ascx` |
+| BOND328 | `src/config/theme.json` (or the custom sample): unknown key, invalid value, missing variant |
+| BOND329 | Unknown property on a DNN skin object (parser error on the live page; list from DNN 10.0.0) |
+| BOND330 | Inline event handler (`onclick=`) — blocks a strict CSP |
+| BOND331 | Inline `<script>` block |
+| BOND332 | `javascript:` URL in markup |
+| BOND333 | `Html.Raw` in a Razor template (warning: check the value) |
+| BOND335 | Text key missing from `App_LocalResources/Bond.resx` |
+| BOND336 | A culture file (`Bond.nl-NL.resx`) misses translations (warning) |
+| BOND340 | CSS at the skin root that matches no layout (DNN will not load it) |
+| BOND350 | `@layer` in shipped CSS |
+| BOND360 | Possible secret in a shipped file |
+| BOND361 | File type not on the package allowlist (e.g. `.aspx`, `.cs`, `.dll`) |
+| BOND362 | Source map in a production build |
+| BOND364 | `url()` in CSS does not resolve to a packaged file |
+| BOND370 | Budget configured for an output that does not exist (warning) |
+| BOND371 | Size budget exceeded (`bond.config.json` → `budgets`) |
+| BOND380 | The package would contain a path in `custom/` (client layer) |
+| BOND381 | The package would contain a root `custom-*.ascx` (client layouts) |
+| BOND382 | A client layout sample not named `custom-*.ascx` |
+| BOND390 | Validation failed (summary) |
+| BOND391 | Could not move the new build into `publish/` (previous output restored) |
+| BOND401 | Component folder name invalid |
+| BOND402 | `component.json` invalid or missing title/description |
+| BOND403 | `styles`/`scripts` entry missing or wrong type |
+| BOND404 | `requires` an unknown component |
+| BOND405 | `menus` names a menu that does not exist |
+| BOND406 | `slot` incomplete or not matching the folder |
+| BOND407 | Slot component without its `<slot>.ascx` |
+| BOND408 | Extra `.ascx` in a component folder |
+| BOND409 | `.ascx` under `src/components/` without `component.json` |
+| BOND410 | Dependency cycle between components |
+| BOND500 | A layout and a container with the same name (case-insensitive) |
+| BOND510 | Unsafe ZIP entry name |
+| BOND511 | ZIP too large / too many entries (no ZIP64) |
+| BOND512 | Duplicate ZIP entry |
+| BOND513 | Corrupt ZIP |
+| BOND514 | ZIP entry CRC/size mismatch |
+| BOND520 | Install ZIP has no `manifest.dnn` |
+| BOND521 | `manifest.dnn` malformed |
+| BOND522 | Manifest references a file the ZIP does not contain |
+| BOND523 | Unexpected file in the install ZIP |
+| BOND524 | Nested ZIP entry count differs |
+| BOND525 | Nested ZIP misses a file |
+| BOND526 | Packaged file differs from the staged file |
+| BOND590 | Package verification failed (summary) |
+| BOND600 | `validate`: no build output |
+| BOND601 | `validate`: the last build failed |
+| BOND602 | `validate`: validation status not "passed" |
+| BOND603 | `validate`: published version differs from source (warning) |
+| BOND604 | `validate`: unexpected published file |
+| BOND605 | `validate`: published file missing |
+| BOND606 | `validate`: published file changed since the build |
+| BOND607 | `validate`: package missing |
+| BOND608 | `validate`: package checksum differs |
+| BOND609 | `validate`: SHA256SUMS missing or outdated |
+| BOND610 | `validate`: published file not in the package |
+| BOND611 | `validate`: production build without a package |
+| BOND800 | `snapshot`: no production build |
+| BOND801 | `snapshot`: build is not a production build of the current version |
+| BOND999 | Unexpected error (bug) — the previous output is left untouched |

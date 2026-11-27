@@ -1,0 +1,13 @@
+{
+  "$schema": "../../../../build/schema/component.schema.json",
+  "title": "Breadcrumb",
+  "description": "DNN's breadcrumb with clean, schema.org-annotated markup; hidden on top-level pages.",
+  "slot": {
+    "name": "breadcrumb",
+    "folder": "navigation/breadcrumb",
+    "variant": "default"
+  },
+  "styles": [
+    "_breadcrumb.scss"
+  ]
+}

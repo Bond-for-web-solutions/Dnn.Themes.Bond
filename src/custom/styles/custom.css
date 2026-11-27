@@ -1,0 +1,67 @@
+/* ==========================================================================
+   Client styles - loaded after the Bond Theme on every page (priority 32,
+   after containers, before the site's portal.css).
+
+   1. Brand first: override tokens on :root. `pnpm brand` (in the Bond Theme
+      repo) generates this block from a few colours, with the "-rgb" twins
+      and a WCAG contrast check. Full list: docs/design-tokens.md
+   2. Then client-specific rules, scoped by your own prefix (e.g. .acme-*).
+      Never target .bond-* or Bootstrap classes by name: change tokens.
+   After editing on a live site: Settings > Servers > Client Resource
+   Management > Increment version (or the browser keeps the old file).
+   ========================================================================== */
+
+/* The defaults are the Bond huisstijl (papier, koraal, antraciet, Museo Sans).
+   For a client brand, paste the block from `pnpm brand` and adjust the
+   surfaces you want to change. Uncomment what you need. */
+:root {
+  /* Brand colour (buttons, highlights) and its text shade (links, labels, focus) */
+  /* --bond-color-primary: #6a1b9a; */
+  /* --bond-color-primary-rgb: 106, 27, 154; */
+  /* --bond-color-on-primary: #fff; */
+  /* --bond-color-primary-strong: #6a1b9a; */
+  /* --bond-color-primary-strong-rgb: 106, 27, 154; */
+  /* --bond-color-primary-soft: #cbafdc; */
+  /* --bond-color-hover-mix: #000; */
+  /* --bond-color-secondary: #0e7c7b; */
+  /* --bond-color-secondary-rgb: 14, 124, 123; */
+  /* --bond-color-accent: #e6a93a; */
+
+  /* Surfaces (Bond: papier, zand, wit, abrikoos) */
+  /* --bond-color-bg: #fff; */
+  /* --bond-color-bg-rgb: 255, 255, 255; */
+  /* --bond-color-surface: #f3f5f7; */
+  /* --bond-color-border: #d3d9e0; */
+  /* --bond-footer-bg: #f3f5f7; */
+
+  /* Type (Bond: Museo Sans 300 body, 700 headings) */
+  /* --bond-font-body: "Inter", system-ui, sans-serif; */
+  /* --bond-font-heading: var(--bond-font-body); */
+  /* --bond-font-weight-body: 400; */
+
+  /* Shape (Bond: pill buttons, 8px cards) */
+  /* --bond-radius-button: var(--bond-radius-md); */
+  /* --bond-radius-card: .5rem; */
+  /* --bond-logo-height: 2.75rem; */
+}
+
+/* Optional: page transitions (cross-fade between pages of this site, in
+   Chromium and Safari; other browsers navigate as usual). Opt-in per site:
+   test login, forms and edit mode first (DNN postbacks are page loads too).
+   Only for visitors who did not ask for reduced motion.
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition {
+    navigation: auto;
+  }
+}
+*/
+
+/* Self-hosted fonts: put the files in custom/assets/fonts/ and declare them here.
+@font-face {
+  font-family: "Inter";
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url("../assets/fonts/inter.woff2") format("woff2");
+}
+*/

@@ -1,0 +1,8 @@
+// Header "minimal": logo + menu button on every screen; navigation in the dialog.
+.bond-header--minimal .bond-header__toggle-label {
+  position: static;
+  width: auto;
+  height: auto;
+  overflow: visible;
+  clip-path: none;
+}

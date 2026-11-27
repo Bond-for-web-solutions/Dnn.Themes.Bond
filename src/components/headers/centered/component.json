@@ -1,0 +1,23 @@
+{
+  "$schema": "../../../build/schema/component.schema.json",
+  "title": "Centered header",
+  "description": "Utility row (search, account), centred logo, centred menu row; off-canvas menu below lg.",
+  "slot": {
+    "name": "header",
+    "folder": "headers",
+    "variant": "centered"
+  },
+  "styles": [
+    "_centered.scss"
+  ],
+  "requires": [
+    "headers/base",
+    "navigation/offcanvas/default",
+    "navigation/menu",
+    "search/default",
+    "navigation/language/links"
+  ],
+  "menus": [
+    "main"
+  ]
+}

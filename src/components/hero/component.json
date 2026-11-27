@@ -1,0 +1,8 @@
+{
+  "$schema": "../../build/schema/component.schema.json",
+  "title": "Hero",
+  "description": "Hero section markup for HeroPane content (real <img> for LCP, no layout shift).",
+  "styles": [
+    "_hero.scss"
+  ]
+}

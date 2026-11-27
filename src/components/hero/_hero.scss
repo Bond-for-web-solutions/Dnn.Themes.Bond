@@ -1,0 +1,143 @@
+// Hero section for content (HTML module or a 2sxc view) in HeroPane:
+//   <section class="bond-hero bond-hero--image">
+//     <img class="bond-hero__image" src="hero-1600.jpg" alt=""
+//          srcset="hero-800.jpg 800w, hero-1600.jpg 1600w, hero-2400.jpg 2400w" sizes="100vw"
+//          width="1600" height="900" fetchpriority="high">
+//     <div class="container bond-hero__inner">
+//       <h1 class="bond-hero__title">...</h1><p class="bond-hero__lead">...</p>
+//       <div class="bond-hero__actions"><a class="btn btn-primary btn-lg" href="...">...</a></div>
+//     </div>
+//   </section>
+// Without an image, .bond-hero--blocks adds the huisstijl "kleurvlakken": a
+// large primary block in the top corner with a smaller soft block beside it
+// (plain CSS fills, no image download).
+// The image is the page's LCP candidate: a real <img> (discoverable by the
+// preload scanner, no CSS background), fetchpriority="high" (only this one
+// image on the page), never loading="lazy"; srcset + sizes="100vw" let the
+// browser pick the right width; width/height prevent layout shift (CLS).
+// Text on the image is light on a dark scrim: the image is unknown, so the
+// scrim (not contrast-color()) guarantees contrast.
+.bond-hero {
+  position: relative;
+  display: grid;
+  min-height: clamp(18rem, 55vh, 36rem);
+  padding: var(--bond-section-space) 0;
+  overflow: hidden;
+  isolation: isolate;
+  color: var(--bond-color-text);
+  background: var(--bond-color-bg);
+}
+
+.bond-hero__image {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+// Inverse surface: light text, and brand helpers inside (.bond-label,
+// .bond-more, links, .bond-mark) switch to light-on-dark through tokens and
+// --bond-surface (style query in ui/brand).
+.bond-hero--image {
+  --bond-surface: inverse;
+  --bond-color-label: currentcolor;
+  --bond-color-link: currentcolor;
+  --bond-color-link-hover: currentcolor;
+
+  color: #fff;
+}
+
+// Scrim: even on small screens, where the text spans the whole image; from
+// lg the text column is on the start side and the scrim fades towards the end.
+.bond-hero--image::before {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  content: "";
+  background: rgb(43 47 50 / 72%);
+}
+
+@include media-breakpoint-up(lg) {
+  .bond-hero--image::before {
+    background: linear-gradient(to right, rgb(43 47 50 / 78%), rgb(43 47 50 / 30%));
+  }
+
+  .bond-hero--image:dir(rtl)::before {
+    background: linear-gradient(to left, rgb(43 47 50 / 78%), rgb(43 47 50 / 30%));
+  }
+}
+
+@supports (background: linear-gradient(in oklab, white, black)) {
+  @include media-breakpoint-up(lg) {
+    .bond-hero--image::before {
+      background: linear-gradient(to right in oklab, rgb(43 47 50 / 78%), rgb(43 47 50 / 30%));
+    }
+
+    .bond-hero--image:dir(rtl)::before {
+      background: linear-gradient(to left in oklab, rgb(43 47 50 / 78%), rgb(43 47 50 / 30%));
+    }
+  }
+}
+
+// Kleurvlakken: decorative, behind the text column, hidden on small screens
+// where they would sit under the text.
+.bond-hero--blocks::before,
+.bond-hero--blocks::after {
+  position: absolute;
+  inset-block-start: 0;
+  z-index: -1;
+  display: none;
+  content: "";
+}
+
+.bond-hero--blocks::before {
+  inset-inline-end: 0;
+  width: min(30vw, 18.75rem);
+  height: min(36vw, 22.5rem);
+  background: var(--bond-color-primary);
+}
+
+.bond-hero--blocks::after {
+  inset-inline-end: min(30vw, 18.75rem);
+  width: min(11vw, 6.875rem);
+  height: min(15vw, 9.375rem);
+  background: var(--bond-color-primary-soft);
+}
+
+@include media-breakpoint-up(lg) {
+  .bond-hero--blocks::before,
+  .bond-hero--blocks::after {
+    display: block;
+  }
+}
+
+.bond-hero__inner {
+  display: flex;
+  flex-direction: column;
+  gap: var(--bond-space-3);
+  justify-content: center;
+}
+
+.bond-hero__title {
+  max-width: 20ch;
+  margin: 0;
+  font-size: var(--bond-h1-size);
+  color: inherit;
+  text-wrap: balance;
+}
+
+.bond-hero__lead {
+  max-width: var(--bond-measure);
+  margin: 0;
+  font-size: var(--bond-font-size-lead);
+  text-wrap: pretty;
+}
+
+.bond-hero__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--bond-space-2);
+  padding: var(--bond-space-2) 0 0;
+}

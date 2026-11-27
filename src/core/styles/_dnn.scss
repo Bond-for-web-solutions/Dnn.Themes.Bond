@@ -1,0 +1,115 @@
+// ==========================================================================
+// DNN integration. The only place (with core/authentication) allowed to
+// target DNN's own classes (.DnnModule, .dnnForm, .DNNEmptyPane, ...).
+// Never restyles DNN's admin UI (Persona Bar runs in an iframe; the in-page
+// edit bar and action menus are only protected from Bootstrap's reboot).
+// ==========================================================================
+
+// DNN wraps the whole page in <form id="Form">: make it the flex column that
+// keeps the footer at the bottom on short pages.
+.bond-theme > form {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  min-height: 100dvh;
+}
+
+// Empty panes take no space for visitors; in edit mode DNN shows drop zones.
+.bond-theme:not(.dnnEditState) .bond-pane.DNNEmptyPane {
+  display: none;
+}
+
+.bond-theme.dnnEditState .bond-pane.DNNEmptyPane {
+  min-height: 4rem;
+}
+
+// Container titles whose module title is empty or hidden ("Display Title"
+// off): no empty heading for screen readers and no gap. Content-based, so it
+// works for every container; in edit mode DNN keeps the title editable.
+.bond-theme:not(.dnnEditState) :is(.bond-module__title, .bond-module__heading, .bond-card__title):not(:has(> :not(:empty))) {
+  display: none;
+}
+
+// Edit mode: DNN's in-page action menus expect content-box sizing (Bootstrap's
+// reboot sets border-box everywhere).
+.bond-theme .actionMenu,
+.bond-theme .actionMenu * {
+  box-sizing: content-box;
+}
+
+// DNN module messages (dnn:MODULEMESSAGE, form validation summaries) follow
+// the alert tokens.
+.bond-theme .dnnFormMessage {
+  padding: var(--bond-space-3);
+  /* stylelint-disable-next-line declaration-property-value-allowed-list -- DNN renders the message among its own form markup; the parent is not ours */
+  margin: 0 0 var(--bond-space-3);
+  font-size: var(--bond-font-size-sm);
+  color: var(--bond-color-text);
+  background: var(--bs-info-bg-subtle);
+  border: 1px solid var(--bs-info-border-subtle);
+  border-radius: var(--bond-radius-md);
+  box-shadow: none;
+}
+
+.bond-theme .dnnFormMessage.dnnFormSuccess {
+  background: var(--bs-success-bg-subtle);
+  border-color: var(--bs-success-border-subtle);
+}
+
+.bond-theme .dnnFormMessage.dnnFormWarning {
+  background: var(--bs-warning-bg-subtle);
+  border-color: var(--bs-warning-border-subtle);
+}
+
+.bond-theme .dnnFormMessage.dnnFormError,
+.bond-theme .dnnFormMessage.dnnFormValidationSummary {
+  background: var(--bs-danger-bg-subtle);
+  border-color: var(--bs-danger-border-subtle);
+}
+
+// DNN's primary/secondary action links look like Bootstrap buttons.
+.bond-theme .dnnPrimaryAction,
+.bond-theme .dnnSecondaryAction,
+.bond-theme .dnnTertiaryAction {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 2.75rem;
+  padding: .5rem 1.25rem;
+  font-family: var(--bond-font-body);
+  font-size: var(--bond-font-size-base);
+  font-weight: var(--bond-font-weight-medium);
+  line-height: 1.2;
+  text-decoration: none;
+  text-shadow: none;
+  border: var(--bond-border-width) solid transparent;
+  border-radius: var(--bond-radius-button);
+  box-shadow: none;
+  transition: background-color var(--bond-duration-fast) var(--bond-ease), color var(--bond-duration-fast) var(--bond-ease);
+}
+
+.bond-theme .dnnPrimaryAction {
+  color: var(--bond-color-on-primary);
+  background: var(--bond-color-primary);
+  border-color: var(--bond-color-primary);
+}
+
+.bond-theme .dnnPrimaryAction:hover,
+.bond-theme .dnnPrimaryAction:focus-visible {
+  color: var(--bond-color-on-primary);
+  background: var(--bond-color-primary-hover);
+  border-color: var(--bond-color-primary-hover);
+}
+
+.bond-theme .dnnSecondaryAction,
+.bond-theme .dnnTertiaryAction {
+  color: var(--bond-color-text);
+  background: transparent;
+  border-color: var(--bond-color-primary);
+}
+
+.bond-theme .dnnSecondaryAction:hover,
+.bond-theme .dnnTertiaryAction:hover {
+  color: var(--bond-color-on-primary);
+  background: var(--bond-color-primary);
+}

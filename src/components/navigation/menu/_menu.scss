@@ -1,0 +1,268 @@
+// Menus rendered by core/menus/main and core/menus/mobile (DDRMenu).
+// Site navigation with the disclosure pattern: link + separate toggle button
+// per parent item (no ARIA menu roles, links stay in the Tab order).
+
+.bond-menu__list {
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.bond-menu__link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  padding: var(--bond-space-2) var(--bond-space-3);
+  font-weight: var(--bond-font-weight-medium);
+  color: var(--bond-header-link);
+  text-decoration: none;
+  border-radius: var(--bond-radius-sm);
+}
+
+.bond-menu__link:hover {
+  color: var(--bond-header-link-active);
+  text-decoration: underline;
+}
+
+.bond-menu__link[aria-current="page"],
+.bond-menu__item--active > .bond-menu__link {
+  color: var(--bond-header-link-active);
+}
+
+// Current page: not by colour alone (underline).
+.bond-menu__link[aria-current="page"] {
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+}
+
+.bond-menu__link--disabled {
+  cursor: default;
+}
+
+.bond-menu__toggle {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  padding: 0;
+  color: inherit;
+  background: transparent;
+  border: 0;
+  border-radius: var(--bond-radius-sm);
+  cursor: pointer;
+  scale: 1;
+
+  @media (prefers-reduced-motion: no-preference) {
+    transition: scale var(--bond-duration-fast) var(--bond-ease);
+  }
+}
+
+.bond-menu__toggle:hover {
+  color: var(--bond-header-link-active);
+}
+
+.bond-menu__toggle:active {
+  scale: .92;
+}
+
+// Chevron: single-colour SVG mask filled with currentcolor (no icon font, no
+// extra request); turned with the individual rotate property when expanded.
+.bond-menu__toggle::before {
+  width: 1rem;
+  height: 1rem;
+  content: "";
+  background: currentcolor;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m4 6 4 4 4-4'/%3E%3C/svg%3E") center / contain no-repeat;
+  forced-color-adjust: none;
+  rotate: 0deg;
+
+  @media (prefers-reduced-motion: no-preference) {
+    transition: rotate var(--bond-duration-fast) var(--bond-ease);
+  }
+}
+
+.bond-menu__toggle[aria-expanded="true"]::before {
+  rotate: 180deg;
+}
+
+// ---- Desktop (menus/main) -------------------------------------------------
+.bond-menu--main .bond-menu__list--level-1 {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--bond-space-1);
+  align-items: center;
+}
+
+.bond-menu--main .bond-menu__item {
+  position: relative;
+}
+
+.bond-menu--main .bond-menu__item--parent {
+  display: flex;
+  align-items: center;
+}
+
+.bond-menu--main .bond-menu__list--level-1 > .bond-menu__item--parent > .bond-menu__link {
+  padding: var(--bond-space-2) 0 var(--bond-space-2) var(--bond-space-3);
+}
+
+.bond-menu--main .bond-menu__toggle {
+  width: 2rem;
+}
+
+// Touch screens: the full 44 px target.
+@media (pointer: coarse) {
+  .bond-menu--main .bond-menu__toggle {
+    width: 2.75rem;
+  }
+}
+
+.bond-menu--main .bond-menu__panel {
+  position: absolute;
+  inset-block-start: 100%;
+  inset-inline-start: 0;
+  z-index: 1040;
+  min-width: 15rem;
+  padding: var(--bond-space-2);
+  visibility: hidden;
+  background: var(--bond-color-bg);
+  border: 1px solid var(--bond-color-border);
+  border-radius: var(--bond-radius-md);
+  box-shadow: var(--bond-shadow-lg);
+  opacity: 0;
+  translate: 0 0;
+  transition: opacity var(--bond-duration-fast) var(--bond-ease), translate var(--bond-duration-fast) var(--bond-ease), visibility 0s linear var(--bond-duration-fast);
+
+  // Opens out of its trigger: a small slide down, only without reduced motion.
+  @media (prefers-reduced-motion: no-preference) {
+    translate: 0 -.25rem;
+  }
+}
+
+// Open on hover (pointer devices only, so a tap does not leave a sticky
+// hover), when toggled (.is-open), and - only without JavaScript, the sole
+// keyboard route then - on keyboard focus inside the item. With JavaScript
+// the toggle (Enter/Space) opens it; focus alone does not.
+@media (hover: hover) {
+  .bond-menu--main .bond-menu__item--parent:hover > .bond-menu__panel {
+    visibility: visible;
+    opacity: 1;
+    translate: 0 0;
+    transition-delay: 0s;
+  }
+}
+
+.bond-menu--main:where(:not([data-bond-menu-ready])) .bond-menu__item--parent:focus-within > .bond-menu__panel,
+.bond-menu--main .bond-menu__item--parent.is-open > .bond-menu__panel {
+  visibility: visible;
+  opacity: 1;
+  translate: 0 0;
+  transition-delay: 0s;
+}
+
+// Closed with Escape or the toggle: stays closed until focus or the pointer
+// leaves the item, also while hovered (WCAG 1.4.13). Must stay after the rules above.
+.bond-menu--main .bond-menu__item--parent.is-dismissed > .bond-menu__panel {
+  visibility: hidden;
+  opacity: 0;
+}
+
+// Viewport-aware placement: anchored below its item, flipped to end at the
+// item's inline end when it would run off the screen. Fixed, so the viewport
+// is the area it must fit in. Without anchor positioning it stays below the
+// item, aligned to its start (rules above).
+@supports (position-area: block-end) and (anchor-scope: all) {
+  .bond-menu--main .bond-menu__list--level-1 > .bond-menu__item--parent {
+    anchor-name: --bond-menu-item;
+    anchor-scope: --bond-menu-item;
+  }
+
+  .bond-menu--main .bond-menu__list--level-1 > .bond-menu__item--parent > .bond-menu__panel {
+    position: fixed;
+    inset: auto;
+    position-anchor: --bond-menu-item;
+    position-area: block-end span-inline-end;
+    position-try-fallbacks: flip-inline;
+  }
+}
+
+.bond-menu--main .bond-menu__panel .bond-menu__item {
+  display: block;
+}
+
+.bond-menu--main .bond-menu__panel .bond-menu__link {
+  display: flex;
+  width: 100%;
+  font-weight: var(--bond-font-weight-body);
+}
+
+// Deeper levels are listed inside the same panel (no fly-outs).
+.bond-menu--main .bond-menu__panel .bond-menu__panel {
+  position: static;
+  min-width: 0;
+  padding: 0 0 0 var(--bond-space-3);
+  visibility: visible;
+  border: 0;
+  box-shadow: none;
+  opacity: 1;
+  translate: none;
+}
+
+.bond-menu--main .bond-menu__panel .bond-menu__toggle {
+  display: none;
+}
+
+// ---- Mobile (menus/mobile, inside the off-canvas dialog) ------------------
+.bond-menu--mobile .bond-menu__item {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  border-block-end: 1px solid var(--bond-color-border);
+}
+
+.bond-menu--mobile .bond-menu__link {
+  display: flex;
+  min-height: 3rem;
+  color: var(--bond-color-text);
+}
+
+// Closed panels carry hidden="until-found" (menu.js): no display or
+// visibility here, or find-in-page could not reveal them. The indent sits on
+// the inner list so a closed panel leaves no space behind.
+.bond-menu--mobile .bond-menu__panel {
+  grid-column: 1 / -1;
+}
+
+.bond-menu--mobile .bond-menu__panel > .bond-menu__list {
+  padding: 0 0 0 var(--bond-space-3);
+}
+
+// Without JavaScript every panel is open: the toggles would only mislead.
+.bond-menu--mobile:not([data-bond-menu-ready]) .bond-menu__toggle {
+  display: none;
+}
+
+.bond-menu--mobile .bond-menu__panel .bond-menu__item:last-child {
+  border-block-end: 0;
+}
+
+// Panels slide open to their natural height (interpolate-size), the content
+// staying rendered until the close finishes. clip-path clips the slide but
+// leaves room for focus rings. Browsers without keyword interpolation open
+// and close at once.
+@supports (interpolate-size: allow-keywords) {
+  @media (prefers-reduced-motion: no-preference) {
+    .bond-menu--mobile .bond-menu__panel {
+      interpolate-size: allow-keywords;
+      clip-path: inset(-6px);
+      transition: block-size var(--bond-duration) var(--bond-ease), content-visibility var(--bond-duration) var(--bond-ease);
+      transition-behavior: allow-discrete;
+    }
+
+    .bond-menu--mobile .bond-menu__panel[hidden="until-found"] {
+      block-size: 0;
+    }
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "$schema": "../../../build/schema/component.schema.json",
+  "title": "Notices and alerts",
+  "description": "Bond notices for content, dismiss behaviour for notices and Bootstrap alerts.",
+  "styles": [
+    "_alerts.scss"
+  ],
+  "scripts": [
+    "alerts.js"
+  ]
+}

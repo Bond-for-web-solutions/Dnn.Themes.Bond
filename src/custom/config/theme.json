@@ -1,0 +1,7 @@
+{
+  "$schema": "../../build/schema/theme-config.schema.json",
+  "$comment": "Client configuration. Only keys you set here override config/theme.json. Values: docs/configuration.md. After saving, the next page request uses it (no recycle needed).",
+  "header": "classic",
+  "footer": "columns",
+  "colorMode": "light"
+}

@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Bond Theme texts. Change them per site in DNN (Settings > Site Settings >
+  Languages > Bond.resx): DNN stores overrides as Bond.Portal-<id>.resx, which
+  theme upgrades never overwrite. Keys are checked by the build (BOND330).
+-->
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="SkipLink.Text" xml:space="preserve"><value>Direct naar de inhoud</value></data>
+  <data name="Nav.Main" xml:space="preserve"><value>Hoofdnavigatie</value></data>
+  <data name="Nav.Menu" xml:space="preserve"><value>Menu</value></data>
+  <data name="Nav.Close" xml:space="preserve"><value>Menu sluiten</value></data>
+  <data name="Nav.SubmenuFor" xml:space="preserve"><value>Submenu {0}</value></data>
+  <data name="Nav.Section" xml:space="preserve"><value>In dit onderdeel</value></data>
+  <data name="BackToTop.Text" xml:space="preserve"><value>Terug naar boven</value></data>
+  <data name="Footer.Tagline" xml:space="preserve"><value></value></data>
+  <data name="Footer.MenuTitle" xml:space="preserve"><value>Pagina's</value></data>
+  <data name="Splash.Title" xml:space="preserve"><value>Er wordt aan deze website gewerkt</value></data>
+  <data name="Splash.Text" xml:space="preserve"><value>We zijn op dit moment druk bezig met het bouwen van onze nieuwe website.</value></data>
+  <data name="Splash.Credit" xml:space="preserve"><value>Website ontwikkeld door</value></data>
+  <data name="Consent.Title" xml:space="preserve"><value>Cookies op deze website</value></data>
+  <data name="Consent.Text" xml:space="preserve"><value>We gebruiken functionele cookies zodat de site werkt. Met uw toestemming gebruiken we ook analytische cookies om de site te verbeteren.</value></data>
+  <data name="Consent.Accept" xml:space="preserve"><value>Accepteren</value></data>
+  <data name="Consent.Reject" xml:space="preserve"><value>Alleen noodzakelijke</value></data>
+  <data name="Js.ShowPassword" xml:space="preserve"><value>Toon</value></data>
+  <data name="Js.HidePassword" xml:space="preserve"><value>Verberg</value></data>
+  <data name="Js.ShowPasswordLabel" xml:space="preserve"><value>Wachtwoord tonen</value></data>
+  <data name="Js.OpenSubmenu" xml:space="preserve"><value>Submenu openen</value></data>
+  <data name="Js.CloseSubmenu" xml:space="preserve"><value>Submenu sluiten</value></data>
+</root>

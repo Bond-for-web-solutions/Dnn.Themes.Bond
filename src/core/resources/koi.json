@@ -1,0 +1,9 @@
+{
+	"instructions": {
+		"purpose": "Tells Koi (used by 2sxc) which CSS framework this theme uses, so apps pick their Bootstrap 5 editions.",
+		"discoverMore": "https://github.com/DNN-Connect/connect.koi"
+	},
+	"default": {
+		"cssFramework": "bs5"
+	}
+}

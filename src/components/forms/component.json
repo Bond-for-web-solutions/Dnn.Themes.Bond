@@ -1,0 +1,11 @@
+{
+  "$schema": "../../build/schema/component.schema.json",
+  "title": "Form helpers",
+  "description": "Stacked form groups, required marker, hint and error text on top of Bootstrap forms; errors shown after interaction (:user-invalid) with aria-invalid, aria-describedby (data-bond-error) and a polite announcement kept in sync by forms.js.",
+  "styles": [
+    "_forms.scss"
+  ],
+  "scripts": [
+    "forms.js"
+  ]
+}

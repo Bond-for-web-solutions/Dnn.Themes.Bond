@@ -2,21 +2,19 @@
   "version": "2.0.0",
   "tasks": [
     {
-      "label": "DNN: Build Theme…",
-      "detail": "Production build + install ZIP for the theme you pick.",
+      "label": "Bond: Build (production)",
+      "detail": "Compile, validate and package -> publish/packages/*.zip",
       "type": "process",
       "command": "node",
       "args": [
-        "${workspaceFolder}/packages/build/bin/bond.mjs",
+        "${workspaceFolder}/build/bin/bond.mjs",
         "build",
-        "${input:theme}",
         "--mode",
         "production"
       ],
       "options": {
         "cwd": "${workspaceFolder}"
       },
-      "group": "build",
       "presentation": {
         "reveal": "always",
         "panel": "dedicated",
@@ -35,24 +33,23 @@
           "code": 5,
           "message": 6
         }
-      }
+      },
+      "group": "build"
     },
     {
-      "label": "DNN: Build All (Production)",
-      "detail": "Every theme, independently.",
+      "label": "Bond: Build (development)",
+      "detail": "Readable CSS/JS with source maps, no ZIP",
       "type": "process",
       "command": "node",
       "args": [
-        "${workspaceFolder}/packages/build/bin/bond.mjs",
+        "${workspaceFolder}/build/bin/bond.mjs",
         "build",
-        "--all",
         "--mode",
-        "production"
+        "development"
       ],
       "options": {
         "cwd": "${workspaceFolder}"
       },
-      "group": "build",
       "presentation": {
         "reveal": "always",
         "panel": "dedicated",
@@ -71,22 +68,59 @@
           "code": 5,
           "message": 6
         }
-      }
+      },
+      "group": "build"
     },
     {
-      "label": "DNN: Publish Theme Locally…",
-      "detail": "Copy the validated build to the LOCAL DNN site in .env.json.json.",
+      "label": "Bond: Watch",
+      "detail": "Rebuild on every change (development)",
       "type": "process",
       "command": "node",
       "args": [
-        "${workspaceFolder}/packages/build/bin/bond.mjs",
-        "deploy",
-        "${input:theme}"
+        "${workspaceFolder}/build/bin/bond.mjs",
+        "watch"
       ],
       "options": {
         "cwd": "${workspaceFolder}"
       },
-      "group": "build",
+      "presentation": {
+        "reveal": "always",
+        "panel": "dedicated",
+        "clear": true,
+        "showReuseMessage": false
+      },
+      "problemMatcher": {
+        "owner": "bond",
+        "fileLocation": "absolute",
+        "pattern": {
+          "regexp": "^(?:\\u001b\\[[0-9;]*m)*(.+?)\\((\\d+),(\\d+)\\): (error|warning|info) (BOND\\d+): (.*?)(?:\\u001b\\[[0-9;]*m)*$",
+          "file": 1,
+          "line": 2,
+          "column": 3,
+          "severity": 4,
+          "code": 5,
+          "message": 6
+        },
+        "background": {
+          "activesBegin": "bond: watch build started",
+          "activesEnd": "bond: watch build finished"
+        }
+      },
+      "isBackground": true,
+      "group": "build"
+    },
+    {
+      "label": "Bond: Validate package",
+      "detail": "Re-verify publish/ (files, ZIP, checksums)",
+      "type": "process",
+      "command": "node",
+      "args": [
+        "${workspaceFolder}/build/bin/bond.mjs",
+        "validate"
+      ],
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
       "presentation": {
         "reveal": "always",
         "panel": "dedicated",
@@ -105,21 +139,21 @@
           "code": 5,
           "message": 6
         }
-      }
+      },
+      "group": "build"
     },
     {
-      "label": "DNN: Check Architecture",
-      "detail": "Package boundaries, layers, theme identities.",
+      "label": "Bond: Draw preview images",
+      "detail": "Layout/container pictures for the DNN pickers (after adding a layout or container)",
       "type": "process",
       "command": "node",
       "args": [
-        "${workspaceFolder}/packages/build/bin/bond.mjs",
-        "check"
+        "${workspaceFolder}/build/bin/bond.mjs",
+        "thumbnails"
       ],
       "options": {
         "cwd": "${workspaceFolder}"
       },
-      "group": "build",
       "presentation": {
         "reveal": "always",
         "panel": "dedicated",
@@ -138,105 +172,253 @@
           "code": 5,
           "message": 6
         }
-      }
+      },
+      "group": "build"
     },
     {
-      "label": "DNN: Lint",
-      "detail": "Stylelint + ESLint.",
+      "label": "Bond: Compile-check server code",
+      "detail": "controls/*.ascx against DNN 10.0 and 10.4 (needs the .NET SDK)",
       "type": "process",
       "command": "node",
       "args": [
-        "${workspaceFolder}/packages/build/bin/bond.mjs",
+        "${workspaceFolder}/build/bin/bond.mjs",
+        "check-csharp"
+      ],
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "presentation": {
+        "reveal": "always",
+        "panel": "dedicated",
+        "clear": true,
+        "showReuseMessage": false
+      },
+      "problemMatcher": {
+        "owner": "bond",
+        "fileLocation": "absolute",
+        "pattern": {
+          "regexp": "^(?:\\u001b\\[[0-9;]*m)*(.+?)\\((\\d+),(\\d+)\\): (error|warning|info) (BOND\\d+): (.*?)(?:\\u001b\\[[0-9;]*m)*$",
+          "file": 1,
+          "line": 2,
+          "column": 3,
+          "severity": 4,
+          "code": 5,
+          "message": 6
+        }
+      },
+      "group": "build"
+    },
+    {
+      "label": "Bond: New component…",
+      "detail": "Scaffold src/components/<category>/<name>",
+      "type": "process",
+      "command": "node",
+      "args": [
+        "${workspaceFolder}/build/bin/bond.mjs",
+        "new-component",
+        "${input:componentId}"
+      ],
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "presentation": {
+        "reveal": "always",
+        "panel": "dedicated",
+        "clear": true,
+        "showReuseMessage": false
+      },
+      "problemMatcher": {
+        "owner": "bond",
+        "fileLocation": "absolute",
+        "pattern": {
+          "regexp": "^(?:\\u001b\\[[0-9;]*m)*(.+?)\\((\\d+),(\\d+)\\): (error|warning|info) (BOND\\d+): (.*?)(?:\\u001b\\[[0-9;]*m)*$",
+          "file": 1,
+          "line": 2,
+          "column": 3,
+          "severity": 4,
+          "code": 5,
+          "message": 6
+        }
+      },
+      "group": "build"
+    },
+    {
+      "label": "Bond: Brand tokens for a client…",
+      "detail": "Primary colour -> custom.css token block with a contrast check",
+      "type": "process",
+      "command": "node",
+      "args": [
+        "${workspaceFolder}/build/bin/bond.mjs",
+        "brand",
+        "--primary",
+        "${input:primaryColour}"
+      ],
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "presentation": {
+        "reveal": "always",
+        "panel": "dedicated",
+        "clear": true,
+        "showReuseMessage": false
+      },
+      "problemMatcher": {
+        "owner": "bond",
+        "fileLocation": "absolute",
+        "pattern": {
+          "regexp": "^(?:\\u001b\\[[0-9;]*m)*(.+?)\\((\\d+),(\\d+)\\): (error|warning|info) (BOND\\d+): (.*?)(?:\\u001b\\[[0-9;]*m)*$",
+          "file": 1,
+          "line": 2,
+          "column": 3,
+          "severity": 4,
+          "code": 5,
+          "message": 6
+        }
+      },
+      "group": "build"
+    },
+    {
+      "label": "Bond: Lint",
+      "detail": "Stylelint + ESLint",
+      "type": "process",
+      "command": "node",
+      "args": [
+        "${workspaceFolder}/build/bin/bond.mjs",
         "script",
         "lint"
       ],
       "options": {
         "cwd": "${workspaceFolder}"
       },
-      "group": "build",
       "presentation": {
         "reveal": "always",
         "panel": "dedicated",
         "clear": true,
         "showReuseMessage": false
       },
-      "problemMatcher": []
+      "problemMatcher": {
+        "owner": "bond",
+        "fileLocation": "absolute",
+        "pattern": {
+          "regexp": "^(?:\\u001b\\[[0-9;]*m)*(.+?)\\((\\d+),(\\d+)\\): (error|warning|info) (BOND\\d+): (.*?)(?:\\u001b\\[[0-9;]*m)*$",
+          "file": 1,
+          "line": 2,
+          "column": 3,
+          "severity": 4,
+          "code": 5,
+          "message": 6
+        }
+      },
+      "group": "build"
     },
     {
-      "label": "DNN: Test (integration)",
-      "detail": "node:test suite.",
+      "label": "Bond: Test (integration)",
+      "detail": "Build, package, upgrade safety, guard rails, tools",
       "type": "process",
       "command": "node",
       "args": [
-        "${workspaceFolder}/packages/build/bin/bond.mjs",
+        "${workspaceFolder}/build/bin/bond.mjs",
         "script",
         "test"
       ],
       "options": {
         "cwd": "${workspaceFolder}"
       },
-      "group": "build",
       "presentation": {
         "reveal": "always",
         "panel": "dedicated",
         "clear": true,
         "showReuseMessage": false
       },
-      "problemMatcher": []
+      "problemMatcher": {
+        "owner": "bond",
+        "fileLocation": "absolute",
+        "pattern": {
+          "regexp": "^(?:\\u001b\\[[0-9;]*m)*(.+?)\\((\\d+),(\\d+)\\): (error|warning|info) (BOND\\d+): (.*?)(?:\\u001b\\[[0-9;]*m)*$",
+          "file": 1,
+          "line": 2,
+          "column": 3,
+          "severity": 4,
+          "code": 5,
+          "message": 6
+        }
+      },
+      "group": "build"
     },
     {
-      "label": "DNN: Test (visual + isolation)",
-      "detail": "Playwright screenshots, CSS isolation, behaviour.",
+      "label": "Bond: Test (browsers)",
+      "detail": "Playwright: responsive, accessibility, behaviour, SEO, Core Web Vitals, custom layer",
       "type": "process",
       "command": "node",
       "args": [
-        "${workspaceFolder}/packages/build/bin/bond.mjs",
+        "${workspaceFolder}/build/bin/bond.mjs",
         "script",
-        "test:visual"
+        "test:browser"
       ],
       "options": {
         "cwd": "${workspaceFolder}"
       },
-      "group": "build",
       "presentation": {
         "reveal": "always",
         "panel": "dedicated",
         "clear": true,
         "showReuseMessage": false
       },
-      "problemMatcher": []
+      "problemMatcher": {
+        "owner": "bond",
+        "fileLocation": "absolute",
+        "pattern": {
+          "regexp": "^(?:\\u001b\\[[0-9;]*m)*(.+?)\\((\\d+),(\\d+)\\): (error|warning|info) (BOND\\d+): (.*?)(?:\\u001b\\[[0-9;]*m)*$",
+          "file": 1,
+          "line": 2,
+          "column": 3,
+          "severity": 4,
+          "code": 5,
+          "message": 6
+        }
+      },
+      "group": "build"
     },
     {
-      "label": "DNN: Create New Theme…",
-      "detail": "Scaffold themes/<id> (the only command that asks you to type).",
+      "label": "Bond: Record release snapshot",
+      "detail": "File list of this release (DNN Cleanup on the next upgrade)",
       "type": "process",
       "command": "node",
       "args": [
-        "${workspaceFolder}/packages/build/bin/bond.mjs",
-        "create-theme",
-        "${input:newThemeId}",
-        "--prefix",
-        "${input:newThemePrefix}"
+        "${workspaceFolder}/build/bin/bond.mjs",
+        "snapshot"
       ],
       "options": {
         "cwd": "${workspaceFolder}"
       },
-      "group": "build",
       "presentation": {
         "reveal": "always",
         "panel": "dedicated",
         "clear": true,
         "showReuseMessage": false
       },
-      "problemMatcher": []
+      "problemMatcher": {
+        "owner": "bond",
+        "fileLocation": "absolute",
+        "pattern": {
+          "regexp": "^(?:\\u001b\\[[0-9;]*m)*(.+?)\\((\\d+),(\\d+)\\): (error|warning|info) (BOND\\d+): (.*?)(?:\\u001b\\[[0-9;]*m)*$",
+          "file": 1,
+          "line": 2,
+          "column": 3,
+          "severity": 4,
+          "code": 5,
+          "message": 6
+        }
+      },
+      "group": "build"
     },
     {
-      "label": "DNN: Install Dependencies",
-      "detail": "pnpm install --frozen-lockfile (pnpm version from package.json).",
+      "label": "Bond: Install dependencies",
+      "detail": "pnpm install --frozen-lockfile",
       "type": "process",
       "command": "node",
       "args": [
-        "${workspaceFolder}/packages/build/bin/bond.mjs",
+        "${workspaceFolder}/build/bin/bond.mjs",
         "install"
       ],
       "options": {
@@ -248,36 +430,33 @@
         "clear": true,
         "showReuseMessage": false
       },
-      "problemMatcher": []
+      "problemMatcher": {
+        "owner": "bond",
+        "fileLocation": "absolute",
+        "pattern": {
+          "regexp": "^(?:\\u001b\\[[0-9;]*m)*(.+?)\\((\\d+),(\\d+)\\): (error|warning|info) (BOND\\d+): (.*?)(?:\\u001b\\[[0-9;]*m)*$",
+          "file": 1,
+          "line": 2,
+          "column": 3,
+          "severity": 4,
+          "code": 5,
+          "message": 6
+        }
+      },
+      "group": "build"
     }
   ],
   "inputs": [
     {
-      "id": "newThemeId",
+      "id": "componentId",
       "type": "promptString",
-      "description": "New theme id (lowercase, e.g. acme)"
+      "description": "Component id: <category>/<name> (e.g. ui/quote). For a slot variant add --slot <name> in the terminal instead."
     },
     {
-      "id": "newThemePrefix",
+      "id": "primaryColour",
       "type": "promptString",
-      "description": "CSS prefix for the new theme (short, lowercase, e.g. acme)"
-    },
-    {
-      "id": "theme",
-      "type": "command",
-      "command": "shellCommand.execute",
-      "args": {
-        "command": "node",
-        "commandArgs": [
-          "packages/build/bin/bond.mjs",
-          "list-themes"
-        ],
-        "cwd": "${workspaceFolder}",
-        "fieldSeparator": "|",
-        "description": "Theme (scanned from themes/ right now)",
-        "rememberPrevious": true,
-        "taskId": "bond-theme"
-      }
+      "description": "Primary brand colour (hex)",
+      "default": "#1f5f8b"
     }
   ]
 }

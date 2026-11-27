@@ -1,0 +1,5 @@
+{
+  "$comment": "Test client 'Acme': its own header variant, simple footer.",
+  "header": "acme",
+  "footer": "simple"
+}

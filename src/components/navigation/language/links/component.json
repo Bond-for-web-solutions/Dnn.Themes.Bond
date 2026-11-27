@@ -1,0 +1,13 @@
+{
+  "$schema": "../../../../build/schema/component.schema.json",
+  "title": "Language links",
+  "description": "DNN's language selector as links (multilingual sites). Off by default: \"language\": \"links\".",
+  "slot": {
+    "name": "language",
+    "folder": "navigation/language",
+    "variant": "links"
+  },
+  "styles": [
+    "_language.scss"
+  ]
+}

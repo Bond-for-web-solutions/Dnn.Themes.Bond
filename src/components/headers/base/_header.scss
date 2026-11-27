@@ -1,0 +1,173 @@
+// Header shell shared by every header variant (classic, centered, minimal).
+// Variants add only what differs. Colours: --bond-header-* tokens.
+
+.bond-header {
+  position: relative;
+  z-index: 1030;
+  color: var(--bond-header-color);
+  background: var(--bond-header-bg);
+  border-block-end: 1px solid var(--bond-header-border);
+}
+
+// The shadow of the stuck header, on its own layer so only opacity changes.
+.bond-header::after {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  content: "";
+  box-shadow: var(--bond-shadow-md);
+  opacity: 0;
+  transition: opacity var(--bond-duration) var(--bond-ease);
+}
+
+// Sticky header as a scroll-state container: the shadow shows while it is
+// stuck (CSS only). Browsers without scroll-state queries get
+// .bond-header--scrolled from header.js.
+.bond-theme[data-bond-sticky-header] .bond-header {
+  position: sticky;
+  inset-block-start: 0;
+  container: bond-header / scroll-state;
+}
+
+@container bond-header scroll-state(stuck: block-start) {
+  .bond-header::after {
+    opacity: 1;
+  }
+}
+
+.bond-header--scrolled::after {
+  opacity: 1;
+}
+
+.bond-header__bar {
+  display: flex;
+  gap: var(--bond-space-3);
+  align-items: center;
+  justify-content: space-between;
+  min-height: var(--bond-header-min-height);
+  @include bond-container-padding(var(--bond-space-2));
+}
+
+.bond-header__brand {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+}
+
+.bond-header__brand-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+}
+
+.bond-header__brand-link > *,
+.bond-header__logo {
+  width: auto;
+  max-height: var(--bond-logo-height);
+}
+
+.bond-header__actions {
+  display: flex;
+  gap: var(--bond-space-2);
+  align-items: center;
+}
+
+.bond-header__nav {
+  display: none;
+}
+
+.bond-header__account {
+  display: none;
+  gap: var(--bond-space-3);
+  align-items: center;
+  font-size: var(--bond-font-size-sm);
+}
+
+// dnn:USER / dnn:LOGIN put their CssClass on the links they render.
+// Full-size touch targets (WCAG 2.5.8).
+.bond-header__user,
+.bond-header__login {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  color: var(--bond-header-link);
+}
+
+// The display name can be long: one line with an ellipsis (the full name
+// stays in the DOM as the link's name), expanded on hover and keyboard focus.
+.bond-header__user {
+  display: inline-block;
+  max-inline-size: 12rem;
+  overflow: hidden;
+  line-height: 2.75rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  interpolate-size: allow-keywords;
+
+  @media (prefers-reduced-motion: no-preference) {
+    transition: max-inline-size var(--bond-duration) var(--bond-ease);
+  }
+}
+
+.bond-header__user:is(:hover, :focus-visible) {
+  max-inline-size: max-content;
+
+  @supports not (interpolate-size: allow-keywords) {
+    max-inline-size: 30rem;
+  }
+}
+
+// Menu button (opens the off-canvas dialog). >= 44x44 px target.
+.bond-header__toggle {
+  display: inline-flex;
+  gap: var(--bond-space-2);
+  align-items: center;
+  min-width: 2.75rem;
+  min-height: 2.75rem;
+  padding: 0 var(--bond-space-3);
+  font: inherit;
+  font-weight: var(--bond-font-weight-medium);
+  color: var(--bond-header-link);
+  background: transparent;
+  border: 1px solid var(--bond-header-border);
+  border-radius: var(--bond-radius-md);
+  cursor: pointer;
+  scale: 1;
+
+  @media (prefers-reduced-motion: no-preference) {
+    transition: scale var(--bond-duration-fast) var(--bond-ease);
+  }
+}
+
+.bond-header__toggle:hover {
+  color: var(--bond-header-link-active);
+  border-color: currentcolor;
+}
+
+.bond-header__toggle:active {
+  scale: .96;
+}
+
+// Menu icon: single-colour SVG mask filled with currentcolor; forced-color-adjust
+// keeps it visible in forced-colours mode. Decorative: the label names the button.
+.bond-header__toggle-bars {
+  display: block;
+  flex: none;
+  width: 1.25rem;
+  height: 1.25rem;
+  background: currentcolor;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M1 4h18M1 10h18M1 16h18'/%3E%3C/svg%3E") center / contain no-repeat;
+  forced-color-adjust: none;
+}
+
+@include media-breakpoint-down(sm) {
+  .bond-header__toggle-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}

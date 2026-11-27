@@ -1,9 +1,35 @@
 {
   "css.validate": false,
-  "stylelint.validate": ["css"],
+  "scss.validate": false,
+  "stylelint.validate": [
+    "css",
+    "scss"
+  ],
   "files.eol": "\n",
   "json.schemas": [
-    { "fileMatch": ["themes/*/theme.json"], "url": "./packages/build/schema/theme.schema.json" }
+    {
+      "fileMatch": [
+        "src/config/theme.json",
+        "src/custom/config/theme.json"
+      ],
+      "url": "./build/schema/theme-config.schema.json"
+    },
+    {
+      "fileMatch": [
+        "src/components/**/component.json"
+      ],
+      "url": "./build/schema/component.schema.json"
+    },
+    {
+      "fileMatch": [
+        "bond.config.json"
+      ],
+      "url": "./build/schema/bond.config.schema.json"
+    }
   ],
-  "search.exclude": { "publish/**": true, "**/node_modules": true }
+  "search.exclude": {
+    "publish/**": true,
+    "**/node_modules": true,
+    "tests/test-results/**": true
+  }
 }

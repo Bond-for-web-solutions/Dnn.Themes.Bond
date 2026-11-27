@@ -1,9 +1,7 @@
-# pnpm workspace - see docs/monorepo.md and docs/security.md
-packages:
-  - packages/*
-  - themes/*
+# pnpm settings for the Bond Theme repository (a single package; no workspace
+# members). See docs/security.md#dependencies.
 
-# ---- Supply-chain hardening (docs/security.md#dependencies) ----
+# ---- Supply-chain hardening ----
 # Refuse versions published less than 7 days ago (minutes). Most malicious
 # releases are detected and unpublished within hours/days.
 minimumReleaseAge: 10080
@@ -18,5 +16,14 @@ allowBuilds:
   # esbuild's postinstall only verifies/optimises its platform binary; the
   # binary is resolved from an optionalDependency without it.
   esbuild: false
+  # Optional file watcher of sass (native, prebuilt per platform). The build
+  # never uses sass's watch mode, so its build-from-source script is not run.
+  '@parcel/watcher': false
+
+peerDependencyRules:
+  # bootstrap's dropdowns/popovers need Popper only through bootstrap.bundle.min.js,
+  # which already contains it. The Sass sources do not.
+  ignoreMissing:
+    - '@popperjs/core'
 
 engineStrict: true

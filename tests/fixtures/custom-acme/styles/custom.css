@@ -1,0 +1,31 @@
+/* Test client "Acme": brand tokens + one client component. */
+:root {
+  --bond-color-primary: #6a1b9a;
+  --bond-color-primary-rgb: 106, 27, 154;
+  --bond-color-on-primary: #fff;
+  --bond-color-primary-strong: #6a1b9a;
+  --bond-color-primary-strong-rgb: 106, 27, 154;
+  --bond-color-primary-soft: #cbafdc;
+  --bond-color-hover-mix: #000;
+  --bond-header-bg: #f6f0fa;
+  --bond-radius-md: 0;
+  --bond-radius-button: 999px;
+}
+
+.acme-header {
+  background: var(--bond-header-bg);
+  border-block-end: 4px solid var(--bond-color-primary);
+}
+
+.acme-header__bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 5rem;
+}
+
+.acme-header__tagline {
+  margin: 0;
+  font-weight: 700;
+  color: var(--bond-color-primary);
+}

@@ -1,0 +1,44 @@
+// Bond card: Bootstrap's .card with Bond tokens (used by the Card container
+// and available to content). Sets Bootstrap's card variables on Bond's own class.
+.bond-card {
+  --bs-card-border-color: var(--bond-card-border);
+  --bs-card-border-width: var(--bond-border-width);
+  --bs-card-border-radius: var(--bond-radius-card);
+  --bs-card-inner-border-radius: calc(var(--bond-radius-card) - var(--bond-border-width));
+  --bs-card-bg: var(--bond-card-bg);
+  --bs-card-spacer-y: var(--bond-space-4);
+  --bs-card-spacer-x: var(--bond-space-4);
+
+  height: 100%;
+  box-shadow: var(--bond-shadow-card);
+}
+
+.bond-card__title {
+  font-size: var(--bond-h4-size);
+}
+
+// A whole card clickable through its main link (Bootstrap's stretched link
+// on the heading or one link). Hover and keyboard focus style the card
+// itself; :focus-visible (not :focus-within) so a mouse click does not leave
+// the card raised. Other controls in the card stay above the stretched
+// overlay so they remain operable. The lift moves only without a
+// reduced-motion wish.
+.bond-card--link {
+  position: relative;
+  transition: border-color var(--bond-duration) var(--bond-ease), translate var(--bond-duration) var(--bond-ease);
+}
+
+.bond-card--link:is(:hover, :has(:focus-visible)) {
+  --bs-card-border-color: var(--bond-color-primary-strong);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .bond-card--link:is(:hover, :has(:focus-visible)) {
+    translate: 0 -2px;
+  }
+}
+
+.bond-card--link :is(button, input, select, textarea) {
+  position: relative;
+  z-index: 2;
+}

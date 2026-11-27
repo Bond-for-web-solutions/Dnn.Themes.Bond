@@ -1,0 +1,78 @@
+// ==========================================================================
+// Build-time configuration (Sass). Compiled once into the Bond Theme package.
+//
+// Client sites are branded at RUNTIME with --bond-* tokens in
+// custom/styles/custom.css (see _tokens.scss) - no Sass, no rebuild. Only
+// things CSS custom properties cannot do live here: breakpoints (media
+// queries), container steps, which Bootstrap parts are compiled in.
+// Changing this file changes every client site on the next upgrade.
+// ==========================================================================
+
+// Bootstrap options
+$enable-shadows: false;
+$enable-gradients: false;
+$enable-negative-margins: false;
+$enable-reduced-motion: true;
+$enable-dark-mode: true;
+$color-mode-type: data; // [data-bs-theme="dark"], set by bond:Theme from "colorMode"
+
+// Breakpoints (mobile first). Also exposed as --bond-breakpoint-* for scripts.
+// In em, not px: a visitor who enlarges the browser/OS text size gets the
+// layout meant for that amount of text (same widths as 576/768/992/1200/1400px
+// at the default 16px). Media queries resolve em against the initial font
+// size, so a client's root font-size never shifts them.
+$grid-breakpoints: (
+  xs: 0,
+  sm: 36em,
+  md: 48em,
+  lg: 62em,
+  xl: 75em,
+  xxl: 87.5em,
+);
+$container-max-widths: (
+  sm: 540px,
+  md: 720px,
+  lg: 960px,
+  xl: 1140px,
+  xxl: 1320px,
+);
+
+// Compile-time fallbacks = Bond huisstijl. Runtime values come from --bond-*
+// tokens through _bridge.scss.
+$primary: #fc9f82;
+$secondary: #0e7c7b;
+$font-family-sans-serif: "Museo Sans", "Avenir Next", "Segoe UI", system-ui, sans-serif;
+$link-decoration: underline;
+$link-underline-offset: .2em;
+$headings-font-weight: 700;
+$btn-font-weight: 500;
+$input-btn-focus-width: .25rem;
+
+// Form fields: white on the page, a border with 3:1 contrast (WCAG 1.4.11).
+$input-bg: var(--bond-color-surface-raised);
+$input-border-color: var(--bond-color-input-border);
+$form-check-input-border: var(--bs-border-width) solid var(--bond-color-input-border);
+
+// Interactive states follow the runtime brand. These Bootstrap variables are
+// only ever output as-is (never passed to a Sass colour function). Thin
+// borders and small checked marks use the strong shade (the brand colour
+// itself may be too light for 3:1, like koraal).
+$input-focus-border-color: var(--bond-color-primary-strong);
+$input-btn-focus-color: rgba(var(--bond-color-primary-rgb), .35);
+$form-check-input-checked-bg-color: var(--bond-color-primary-strong);
+$form-check-input-checked-border-color: var(--bond-color-primary-strong);
+$form-check-input-indeterminate-bg-color: var(--bond-color-primary-strong);
+$form-check-input-indeterminate-border-color: var(--bond-color-primary-strong);
+$form-check-input-focus-border: var(--bond-color-primary-strong);
+$form-select-focus-border-color: var(--bond-color-primary-strong);
+$dropdown-link-active-bg: var(--bond-color-primary);
+$dropdown-link-active-color: var(--bond-color-on-primary);
+$nav-pills-link-active-bg: var(--bond-color-primary);
+$nav-pills-link-active-color: var(--bond-color-on-primary);
+$pagination-active-bg: var(--bond-color-primary);
+$pagination-active-border-color: var(--bond-color-primary);
+$pagination-active-color: var(--bond-color-on-primary);
+$list-group-active-bg: var(--bond-color-primary);
+$list-group-active-border-color: var(--bond-color-primary);
+$list-group-active-color: var(--bond-color-on-primary);
+$progress-bar-bg: var(--bond-color-primary);

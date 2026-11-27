@@ -1,0 +1,53 @@
+{
+  "$schema": "./build/schema/bond.config.schema.json",
+  "$comment": "Build configuration of the Bond Theme package. NEVER change dnn.packageName, skinName or containerName: installed sites upgrade by these names. docs/build-system.md",
+  "version": "1.0.0",
+  "dnn": {
+    "packageName": "Bond.Theme",
+    "friendlyName": "Bond Theme",
+    "description": "Bond Theme: the Bond for Web Solutions DNN theme framework. Bootstrap 5, design tokens, component variants, login/registration styling, splash screen and an upgrade-safe custom/ layer for client branding.",
+    "skinName": "Bond.Theme",
+    "containerPackageName": "Bond.Theme.Containers",
+    "containerFriendlyName": "Bond Theme containers",
+    "containerDescription": "Module containers for the Bond Theme: Standard, Title, Heading, Fluid, Plain, Card, None.",
+    "containerName": "Bond.Theme",
+    "coreVersion": "10.00.00",
+    "owner": {
+      "name": "Bond for Web Solutions",
+      "organization": "Bond for Web Solutions",
+      "url": "https://www.bondforwebsolutions.nl/",
+      "email": ""
+    },
+    "license": "src/package/License.txt",
+    "releaseNotes": "src/package/ReleaseNotes.txt"
+  },
+  "globalSelectors": [
+    "*",
+    "::after",
+    "::before",
+    "::selection",
+    ":focus-visible",
+    ":root",
+    "a",
+    "a:hover",
+    "body",
+    "h1",
+    "h2",
+    "h3",
+    "h4",
+    "h5",
+    "h6",
+    "html",
+    "img",
+    "p",
+    "svg",
+    "video"
+  ],
+  "budgets": {
+    "skin.css": { "brotli": 32000 },
+    "splash.css": { "brotli": 1600 },
+    "resources/js/theme.js": { "brotli": 4800 },
+    "resources/js/head.js": { "brotli": 450 },
+    "resources/js/color-mode.js": { "brotli": 300 }
+  }
+}

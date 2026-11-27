@@ -1,33 +1,44 @@
 ---
 name: dnn-security-review
-description: Security review for this DNN themes repo - DOM XSS in theme JS, Razor encoding in DDRMenu templates, secrets in shipped files, dependency and supply-chain risks (pnpm settings, new packages, GitHub Actions pinning), unsafe deploy/clean/path handling, CSP compatibility. Use before merging changes to scripts/, *.cshtml, package.json/pnpm files, .github/workflows, or packages/build/lib/{ops,util,zip}.mjs, or when asked for a security review of this repo.
+description: Security review for the Bond Theme - server code in src/core/controls (encoding, file paths, config parsing, JSON-LD escaping), Razor encoding in DDRMenu templates, DOM XSS in theme/component/custom JS, CSP compatibility (no inline scripts/handlers), secrets and file types in the package, supply chain (pnpm policy, new dependencies, Actions pinning, NuGet refs of the C# check), and clean path safety. Use before merging changes to src/core/controls, *.cshtml, scripts, package.json/pnpm files, .github/workflows or build/lib/{ops,util,zip,csharp}.mjs, or when asked for a security review.
 ---
 
-# Security review (DNN themes)
+# Security review
 
-Controls and rationale: `docs/security.md`. Review the diff (`git diff origin/main...`) against this list
-and report concrete findings with file:line. Don't speculate.
+Docs: `docs/quality.md#security`.
 
-## Checklist
+## Server code (`src/core/controls/*.ascx`)
 
-- **Theme JS:** no `innerHTML`/`outerHTML`/`insertAdjacentHTML`/`document.write`/`eval`/string timers/`on*`
-  properties; only `http(s)` URLs copied from the DOM; no secrets or environment values.
-- **Razor (`*.cshtml`):** output stays encoded (`@value`); `Html.Raw` only with non-user data; attributes
-  built from strings are a bug (they get encoded); `target="_blank"` has `rel="noopener"`.
-- **ASCX:** no code blocks, inline scripts or handlers (BOND310/330/331).
-- **Dependencies:** exact versions ≥ 7 days old, no install scripts (`allowBuilds`), `workspace:` for
-  internal ones, lockfile updated by pnpm only; the `pnpm-workspace.yaml` hardening must stay intact.
-- **Workflows:** actions pinned to full SHAs; minimal `permissions`; no `pull_request_target` with a
-  checkout of untrusted code; no secrets in logs; releases stay drafts; nothing deploys to servers.
-- **File operations:** every delete/write passes `assertInside`/`isInside`; ids and names are validated
-  by the regexes in `util.mjs`; ZIP names via `assertSafeEntryName`; deploy guards (BOND700–715) unchanged.
-- **Artifacts:** no `.map`, `.env`, keys, scripts or binaries in `publish/` (BOND360–362).
+- Output: `Literal Mode="Encode"`, HtmlControl attributes (encoded by ASP.NET),
+  `HtmlMeta.Content`; never concatenate user/page data into raw HTML.
+  JSON-LD via `JsonConvert` with `StringEscapeHandling.EscapeHtml`.
+- Paths: slot/variant names validated by regex before building paths; only
+  files under the skin folder; `File.Exists` before `LoadControl`.
+- Config: invalid JSON is logged and ignored (never throws to the page).
+- No query-string values reach markup except sanitised tokens (`CssToken`).
 
-## Validate
+## Razor menus
 
-```bash
-pnpm lint && pnpm check
-node --test tests/integration/failures.test.mjs tests/integration/deploy.test.mjs
-corepack pnpm audit --audit-level high
-docker run --rm -v "$PWD:/repo" ghcr.io/gitleaks/gitleaks:v8.30.1 git /repo --redact   # if Docker is available
-```
+Use `@` (encoded). `Html.Raw` triggers BOND333: justify or remove. Attribute
+values null → omitted.
+
+## JavaScript
+
+ESLint (`no-unsanitized`, no innerHTML/outerHTML/insertAdjacentHTML, no eval,
+no on* properties). Consent re-creates scripts from attributes/text only.
+CSP: BOND330–332 forbid inline handlers, inline scripts, `javascript:` URLs
+in theme markup.
+
+## Package and supply chain
+
+File-type allowlist (BOND361), secret scan (BOND360), no remote `url()`.
+Dependencies: exact versions, ≥ 7 days old, install scripts blocked
+(`allowBuilds`), `trustPolicy: no-downgrade` — never weaken
+`pnpm-workspace.yaml` to make an install pass. Actions pinned by SHA.
+The C# check restores DotNetNuke.* / Newtonsoft / ClientDependency from
+nuget.org at fixed versions; nothing from it ships.
+
+## Clean
+
+`bond clean` only deletes inside `publish/` (`rmrf` asserts the path). No
+tool in this repo writes to a DNN site.

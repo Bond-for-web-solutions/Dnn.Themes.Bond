@@ -1,0 +1,18 @@
+// ==========================================================================
+// Print: content only, readable links.
+// ==========================================================================
+@media print {
+  .bond-header,
+  .bond-footer,
+  .bond-breadcrumb,
+  .bond-back-to-top,
+  .bond-consent,
+  .bond-skip-link,
+  .bond-sidebar-layout__aside {
+    display: none;
+  }
+
+  .bond-main .bond-module {
+    padding: var(--bond-space-3) 0;
+  }
+}

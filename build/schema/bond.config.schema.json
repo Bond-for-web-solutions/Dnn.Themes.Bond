@@ -1,0 +1,75 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Bond Theme build configuration (bond.config.json)",
+  "type": "object",
+  "required": [
+    "version",
+    "dnn"
+  ],
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "$comment": {
+      "type": "string"
+    },
+    "version": {
+      "type": "string",
+      "pattern": "^\\d+\\.\\d+\\.\\d+$"
+    },
+    "dnn": {
+      "type": "object",
+      "required": [
+        "packageName",
+        "friendlyName",
+        "skinName",
+        "containerName",
+        "containerPackageName",
+        "coreVersion",
+        "license",
+        "releaseNotes"
+      ],
+      "properties": {
+        "packageName": {
+          "type": "string",
+          "description": "NEVER change: installed sites upgrade by this name."
+        },
+        "skinName": {
+          "type": "string",
+          "description": "NEVER change."
+        },
+        "containerName": {
+          "type": "string",
+          "description": "NEVER change."
+        },
+        "coreVersion": {
+          "type": "string",
+          "pattern": "^\\d{2}\\.\\d{2}\\.\\d{2}$"
+        }
+      }
+    },
+    "globalSelectors": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "budgets": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "bytes": {
+            "type": "number"
+          },
+          "gzip": {
+            "type": "number"
+          },
+          "brotli": {
+            "type": "number"
+          }
+        }
+      }
+    }
+  }
+}

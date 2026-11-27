@@ -1,0 +1,90 @@
+// Cookie consent banner (opt-in component, "consent": "banner").
+// A compact, non-modal bar at the bottom: on wide screens one row (text +
+// buttons, well under 15% of the viewport), on phones a short stack. In the
+// top layer (popover="manual") where supported, so no z-index from DNN or a
+// module can cover it; a fixed bar elsewhere. It slides in with
+// @starting-style and out through [data-closing] (consent.js).
+.bond-consent {
+  position: fixed;
+  inset: auto max(var(--bond-space-2), (100% - 64rem) / 2) var(--bond-space-2);
+  z-index: 1060;
+  width: auto;
+  height: auto;
+  max-height: calc(100dvh - var(--bond-space-2) * 2);
+  padding: 0;
+  margin: 0;
+  overflow: auto;
+  container-type: inline-size;
+  color: var(--bond-color-text);
+  background: var(--bond-color-bg);
+  border: 1px solid var(--bond-color-border);
+  border-radius: var(--bond-radius-lg);
+  box-shadow: var(--bond-shadow-lg);
+  transition: opacity var(--bond-duration) var(--bond-ease), translate var(--bond-duration) var(--bond-ease);
+}
+
+.bond-consent[hidden] {
+  display: none;
+}
+
+// Entry (from display: none / closed popover) and exit look.
+@starting-style {
+  .bond-consent {
+    opacity: 0;
+  }
+}
+
+.bond-consent[data-closing] {
+  opacity: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @starting-style {
+    .bond-consent {
+      translate: 0 1rem;
+    }
+  }
+
+  .bond-consent[data-closing] {
+    translate: 0 1rem;
+  }
+}
+
+.bond-consent__inner {
+  display: grid;
+  gap: var(--bond-space-2) var(--bond-space-4);
+  align-items: center;
+  padding: var(--bond-space-3);
+}
+
+// Title and text run on as one paragraph: one line less on a phone.
+.bond-consent__body {
+  font-size: var(--bond-font-size-sm);
+  text-wrap: pretty;
+}
+
+.bond-consent__title {
+  display: inline;
+  margin: 0;
+  font-size: inherit;
+}
+
+.bond-consent__text {
+  display: inline;
+  margin: 0;
+}
+
+// Equal buttons (same style, same width): rejecting is as easy as accepting.
+.bond-consent__actions {
+  display: grid;
+  grid-auto-columns: 1fr;
+  grid-auto-flow: column;
+  gap: var(--bond-space-2);
+}
+
+// Wide bar: text and buttons on one row.
+@container (min-width: 40rem) {
+  .bond-consent__inner {
+    grid-template-columns: 1fr auto;
+  }
+}

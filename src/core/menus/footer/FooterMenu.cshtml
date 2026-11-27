@@ -1,0 +1,16 @@
+@using DotNetNuke.Web.DDRMenu;
+@inherits DotNetNuke.Web.Razor.DotNetNukeWebPage<dynamic>
+@*
+  Bond Theme - flat footer menu (top-level pages). Markup contract:
+  tests/fixtures/menus/footer.html.
+*@
+<ul class="bond-footer-menu">
+    @foreach (var node in Model.Source.root.Children)
+    {
+        if (!(bool)node.Enabled) { continue; }
+        string target = (string)node.Target;
+        string targetAttr = string.IsNullOrEmpty(target) ? null : target;
+        string relAttr = target == "_blank" ? "noopener" : null;
+        <li class="bond-footer-menu__item"><a class="bond-footer-menu__link" href="@node.Url" target="@targetAttr" rel="@relAttr" aria-current="@((bool)node.Selected ? "page" : null)">@node.Text</a></li>
+    }
+</ul>

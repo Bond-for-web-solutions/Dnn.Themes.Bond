@@ -1,0 +1,56 @@
+// Site search around DNN's search skin object:
+// <span class="searchInputContainer"><input class="NormalTextBox"><a class="dnnSearchBoxClearText"></a></span>
+// <a class="bond-search__button">Search</a>
+.bond-search {
+  display: none;
+  align-items: center;
+}
+
+@include media-breakpoint-up(md) {
+  .bond-search {
+    display: flex;
+  }
+}
+
+.bond-search .searchInputContainer {
+  position: relative;
+  display: inline-flex;
+}
+
+.bond-search .NormalTextBox {
+  width: 12rem;
+  min-height: 2.75rem;
+  padding: .375rem .75rem;
+  font: inherit;
+  font-size: var(--bond-font-size-sm);
+  color: var(--bond-color-text);
+  background: var(--bond-color-surface-raised);
+  border: 1px solid var(--bond-color-input-border);
+  border-radius: var(--bond-radius-pill) 0 0 var(--bond-radius-pill);
+}
+
+.bond-search .NormalTextBox:focus-visible {
+  border-color: var(--bond-color-primary-strong);
+}
+
+.bond-search .dnnSearchBoxClearText {
+  display: none;
+}
+
+.bond-search .bond-search__button {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  padding: 0 var(--bond-space-3);
+  font-size: var(--bond-font-size-sm);
+  font-weight: var(--bond-font-weight-medium);
+  color: var(--bond-color-on-primary);
+  text-decoration: none;
+  background: var(--bond-color-primary);
+  border-radius: 0 var(--bond-radius-pill) var(--bond-radius-pill) 0;
+}
+
+.bond-search .bond-search__button:hover {
+  color: var(--bond-color-on-primary);
+  background: var(--bond-color-primary-hover);
+}

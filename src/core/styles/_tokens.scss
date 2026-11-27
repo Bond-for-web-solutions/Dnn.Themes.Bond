@@ -1,0 +1,191 @@
+// ==========================================================================
+// Bond design tokens: the RUNTIME branding API of the theme.
+//
+// Defaults = Bond huisstijl 2027 (papier, koraal, antraciet, Museo Sans).
+// A client site rebrands by overriding tokens in custom/styles/custom.css, e.g.
+//   :root { --bond-color-primary: #6a1b9a; --bond-color-primary-rgb: 106, 27, 154; ... }
+// (`pnpm brand` writes a complete, contrast-checked block for you.)
+// Everything visual in the core and the component library reads these, and
+// _bridge.scss feeds them into Bootstrap, so 2sxc apps follow the brand too.
+// docs/design-tokens.md lists every token.
+//
+// Contrast (WCAG 2.2 AA) of the defaults: antraciet on papier 10.1:1, on
+// koraal 5.4:1; koraal-diep on papier 5.6:1; inkt-zacht on zand 5.7:1.
+// Koraal itself is never a text colour (2:1): text, focus and thin borders use
+// --bond-color-primary-strong.
+// ==========================================================================
+
+// Alias tokens are derived from base tokens. A custom property is computed
+// where it is declared, so they are declared again wherever base tokens change
+// (the dark block below) - otherwise dark mode would keep light-mode values.
+// Clients may override an alias directly (e.g. --bond-header-bg).
+// Tints and shades mix with white/black in oklab (even steps, stays in gamut).
+@mixin bond-alias-tokens {
+  --bond-color-primary-hover: color-mix(in oklab, var(--bond-color-primary) 70%, var(--bond-color-hover-mix));
+  --bond-color-primary-active: color-mix(in oklab, var(--bond-color-primary) 55%, var(--bond-color-hover-mix));
+  --bond-color-secondary-hover: color-mix(in oklab, var(--bond-color-secondary) 82%, var(--bond-color-secondary-hover-mix));
+  --bond-color-heading: var(--bond-color-text);
+  --bond-color-link: var(--bond-color-primary-strong);
+  --bond-color-link-rgb: var(--bond-color-primary-strong-rgb);
+  --bond-color-link-hover: var(--bond-color-text);
+  --bond-color-link-underline: var(--bond-color-primary);
+  --bond-color-highlight: var(--bond-color-primary);
+  --bond-color-label: var(--bond-color-primary-strong);
+  --bond-header-bg: var(--bond-color-bg);
+  --bond-header-color: var(--bond-color-text);
+  --bond-header-link: var(--bond-color-text);
+  --bond-header-link-active: var(--bond-color-primary-strong);
+  --bond-header-border: var(--bond-color-border);
+  --bond-card-bg: var(--bond-color-surface-raised);
+  --bond-card-border: var(--bond-color-border);
+  --bond-focus-color: var(--bond-color-primary-strong);
+  --bond-focus-ring: 0 0 0 .25rem rgba(var(--bond-color-primary-rgb), .45);
+  // "Facet" first letter of a heading (.bond-facet): primary, accent, secondary.
+  --bond-facet: linear-gradient(150deg, var(--bond-color-primary) 0 46%, var(--bond-color-accent) 46% 60%, var(--bond-color-secondary) 60% 100%);
+}
+
+:root {
+  // Brand colours. Every colour that Bootstrap uses with an opacity needs its
+  // "r, g, b" twin (CSS cannot derive it from a hex value at runtime).
+  --bond-color-primary: #fc9f82; // koraal: buttons, highlights, one band per page
+  --bond-color-primary-rgb: 252, 159, 130;
+  --bond-color-on-primary: #383e42; // antraciet: never white on koraal
+  --bond-color-primary-strong: #a8432a; // koraal-diep: links, labels, focus, thin borders
+  --bond-color-primary-strong-rgb: 168, 67, 42;
+  --bond-color-primary-soft: #f2c9b4; // abrikoos: soft fields, small blocks
+  --bond-color-hover-mix: #fff; // hover lightens (dark text on the brand colour)
+  --bond-color-secondary: #0e7c7b; // petrol: calm fields, quotes
+  --bond-color-secondary-rgb: 14, 124, 123;
+  --bond-color-on-secondary: #fbf6f1;
+  --bond-color-secondary-hover-mix: #000;
+  --bond-color-accent: #e6a93a; // oker: a band, a big number, a label
+  --bond-color-accent-alt: #5abcd2; // turquoise: small accents only
+
+  // Surfaces and text
+  --bond-color-bg: #fbf6f1; // papier
+  --bond-color-bg-rgb: 251, 246, 241;
+  --bond-color-surface: #f6ede4; // zand: alternating sections, footer
+  --bond-color-surface-raised: #fff; // wit: cards, forms
+  --bond-color-text: #383e42; // antraciet
+  --bond-color-text-rgb: 56, 62, 66;
+  --bond-color-text-muted: #6b5a52; // inkt-zacht
+  --bond-color-border: #f2c9b4; // abrikoos: card borders, rules
+  --bond-color-input-border: #8c7b73; // rand: form fields (3:1)
+  --bond-color-success: #1e7a3c;
+  --bond-color-warning: #8a5a00;
+  --bond-color-danger: #b42318;
+  --bond-color-info: #0e7c7b;
+
+  // Header and footer (light, warm: no dark bars)
+  --bond-header-min-height: 4.5rem;
+  --bond-logo-height: 2.75rem;
+  --bond-footer-bg: #f6ede4;
+  --bond-footer-color: #383e42;
+  --bond-footer-muted: #6b5a52;
+  --bond-footer-link: #383e42;
+  --bond-footer-border: transparent;
+
+  // Typography: Museo Sans (self-hosted in the package, see _fonts.scss)
+  --bond-font-body: "Museo Sans", "Avenir Next", "Segoe UI", system-ui, sans-serif;
+  --bond-font-heading: var(--bond-font-body);
+  --bond-font-mono: ui-monospace, sfmono-regular, menlo, consolas, monospace;
+  --bond-font-size-base: 1rem;
+  --bond-font-size-sm: .875rem;
+  --bond-font-size-lg: 1.125rem;
+  --bond-font-size-lead: clamp(1.125rem, 1.07rem + .3vw, 1.25rem);
+  --bond-font-size-label: .75rem;
+  --bond-line-height: 1.625;
+  --bond-line-height-heading: 1.15;
+  --bond-font-weight-body: 300;
+  --bond-font-weight-medium: 500;
+  --bond-font-weight-heading: 700;
+  --bond-letter-spacing-heading: -.015em;
+  --bond-letter-spacing-label: .24em;
+  --bond-h1-size: clamp(2.25rem, 1.6rem + 3.2vw, 3.5rem);
+  --bond-h2-size: clamp(1.875rem, 1.45rem + 2.1vw, 2.75rem);
+  --bond-h3-size: clamp(1.25rem, 1.15rem + .5vw, 1.5rem);
+  --bond-h4-size: 1.125rem;
+  --bond-measure: 42rem;
+
+  // Spacing and layout
+  --bond-space-1: .25rem;
+  --bond-space-2: .5rem;
+  --bond-space-3: 1rem;
+  --bond-space-4: 1.5rem;
+  --bond-space-5: 2.5rem;
+  --bond-space-6: 4rem;
+  --bond-section-space: clamp(3.5rem, 2.4rem + 5vw, 6rem);
+  --bond-module-space: clamp(1.5rem, 1rem + 2vw, 2.5rem);
+  --bond-container-max: 78rem;
+  --bond-gutter: 1.5rem;
+  --bond-sidebar-width: 18rem;
+
+  // Shape and depth: pill buttons, flat cards with a soft border
+  --bond-radius-sm: .25rem;
+  --bond-radius-md: .5rem;
+  --bond-radius-lg: 1rem;
+  --bond-radius-pill: 50rem;
+  --bond-radius-button: var(--bond-radius-pill);
+  --bond-radius-card: .5rem;
+  --bond-border-width: 1.5px;
+  --bond-link-underline-width: 2px;
+  --bond-shadow-sm: 0 1px 2px rgb(56 62 66 / 8%);
+  --bond-shadow-md: 0 4px 14px rgb(56 62 66 / 10%);
+  --bond-shadow-lg: 0 12px 32px rgb(56 62 66 / 14%);
+  --bond-shadow-card: none;
+
+  // Focus (visible, 3:1 against both neighbours)
+  --bond-focus-width: 2px;
+  --bond-focus-offset: 2px;
+
+  // Motion (zeroed when the visitor prefers reduced motion, see _accessibility.scss)
+  --bond-duration-fast: 120ms;
+  --bond-duration: 220ms;
+  --bond-duration-slow: 400ms;
+  --bond-ease: cubic-bezier(.2, .7, .2, 1);
+
+  @include bond-alias-tokens;
+
+  // Read-only: breakpoints from _config.scss, for scripts.
+  @each $name, $value in $grid-breakpoints {
+    --bond-breakpoint-#{$name}: #{$value};
+  }
+}
+
+// Dark mode: "colorMode": "dark" (or "auto" + a dark OS setting) sets
+// data-bs-theme="dark". The huisstijl is light-only; this is its warm
+// technical dark variant (never coral text on dark). Override in custom.css
+// under the same selector.
+[data-bs-theme="dark"] {
+  --bond-color-primary-strong: #f2c9b4;
+  --bond-color-primary-strong-rgb: 242, 201, 180;
+  --bond-color-primary-soft: #5a4038;
+  --bond-color-secondary: #0e7c7b;
+  --bond-color-secondary-rgb: 14, 124, 123;
+  --bond-color-on-secondary: #fbf6f1;
+  --bond-color-secondary-hover-mix: #fff;
+  --bond-color-bg: #2b2f32;
+  --bond-color-bg-rgb: 43, 47, 50;
+  --bond-color-surface: #33383b;
+  --bond-color-surface-raised: #383e42;
+  --bond-color-text: #f6ede4;
+  --bond-color-text-rgb: 246, 237, 228;
+  --bond-color-text-muted: #d4c4b8;
+  --bond-color-border: #4d5357;
+  --bond-color-input-border: #9a8a82;
+  --bond-color-success: #5cc982;
+  --bond-color-warning: #f0b44c;
+  --bond-color-danger: #f08a80;
+  --bond-color-info: #5abcd2;
+  --bond-footer-bg: #24282a;
+  --bond-footer-color: #f6ede4;
+  --bond-footer-muted: #d4c4b8;
+  --bond-footer-link: #f6ede4;
+  --bond-shadow-md: 0 4px 12px rgb(0 0 0 / 40%);
+  --bond-shadow-lg: 0 12px 32px rgb(0 0 0 / 50%);
+
+  @include bond-alias-tokens;
+
+  // Light text over a koraal marker would fail contrast: use the soft field.
+  --bond-color-highlight: var(--bond-color-primary-soft);
+}

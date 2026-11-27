@@ -1,0 +1,12 @@
+// ==========================================================================
+// Spacing helpers (Sass only, no CSS output). docs/css-architecture.md#spacing
+// Space between elements: the parent's `gap` (flex/grid). Space inside a box:
+// one `padding` shorthand. Margins and padding-top/-inline/... longhands are
+// rejected by Stylelint; `margin: 0` only resets browser/Bootstrap defaults.
+// ==========================================================================
+
+// Padding shorthand for an element that is also a Bootstrap .container: sets
+// the block padding and keeps the container's own gutters.
+@mixin bond-container-padding($block-start, $block-end: $block-start) {
+  padding: $block-start calc(var(--bs-gutter-x) * .5) $block-end;
+}

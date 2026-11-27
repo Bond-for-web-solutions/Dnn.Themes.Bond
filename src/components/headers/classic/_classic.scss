@@ -1,0 +1,16 @@
+// Header "classic": logo left, menu + actions right from lg.
+@include media-breakpoint-up(lg) {
+  .bond-header--classic .bond-header__nav {
+    display: flex;
+    flex: 1 1 auto;
+    justify-content: flex-end;
+  }
+
+  .bond-header--classic .bond-header__account {
+    display: flex;
+  }
+
+  .bond-header--classic .bond-header__toggle {
+    display: none;
+  }
+}

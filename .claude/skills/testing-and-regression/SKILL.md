@@ -1,39 +1,42 @@
 ---
 name: testing-and-regression
-description: Write and run tests for DNN themes - integration tests (node:test) for build/packaging/failure modes, Playwright visual baselines per theme, CSS isolation guarantees G1–G5, JS behaviour on DNN-shaped fixtures, legacy parity, and opt-in end-to-end tests on a real DNN site. Use when adding a theme/layout/component, when a test fails, when updating screenshot baselines, or when asked whether a shared change affects other themes.
+description: Write and run Bond Theme tests - integration tests (node:test) for packaging, guard rails, the upgrade/custom-layer promise and tools; Playwright browser tests on DNN-emulated pages (responsive, axe WCAG 2.2 AA, keyboard, behaviour, SEO, Core Web Vitals, custom layer); the C# compile check. Use when adding a layout/component/rule, when a test fails, when screenshot baselines differ, or when asked whether a change is safe for installed client sites.
 ---
 
 # Testing and regression
 
-Reference: `docs/testing.md`.
+Docs: `docs/testing.md`.
 
-## Pick the right level
+| Suite | Command | Files |
+| --- | --- | --- |
+| Integration | `pnpm test` | `tests/integration/*.test.mjs` |
+| Browser | `pnpm test:browser` (`--project chrome`, `-g name`) | `tests/browser/*.spec.mjs` |
+| CWV | (in browser run, project `quality`) | `performance.spec.mjs` |
+| C# | `pnpm check:csharp` | `build/lib/csharp.mjs` |
 
-| Change | Add / run |
-| --- | --- |
-| build, packaging, validation rule, CLI | `tests/integration/*.test.mjs` (use `helpers.mjs`: `tempDir`, `run`, `cloneTheme`) |
-| new layout | fixture `themes/<id>/tests/fixtures/<layout>.html` (`<!-- layout: x -->` on line 1) |
-| new component / example | `contract.json` `examples` (gallery screenshots for every theme) |
-| theme JS | `tests/visual/behavior.spec.mjs` |
-| CSS that could leak | `tests/visual/isolation.spec.mjs` (G1–G5) |
-| real DNN behaviour | `tests/e2e/dnn.e2e.mjs` against a local site |
+## Patterns
 
-Rules: tests write only to `bond-test-*` temp folders; failure tests break a clone, never the real
-theme; assert on BOND codes, not message text.
+- Break a copy of the sources: `sourceCopy()` + `bond(['build'], { src, publish: tmp('pub') })`
+  (helpers in `tests/integration/helpers.mjs`). New build rule ⇒ add a case
+  to `rules.test.mjs`.
+- Install/upgrade semantics: `installPackage(zip, fakeSite())` applies
+  manifest.dnn like DNN (Cleanup, skin files, Resources.zip).
+- Browser pages: `tests/fixtures/pages.mjs` (layout, panes → modules +
+  container, `config`, `custom`, `culture`); module HTML in
+  `tests/fixtures/modules/`; DNN skin-object markup in
+  `tests/support/render.mjs` (`SKIN_OBJECTS`), menu output in
+  `tests/fixtures/menus/` (kept in sync with the Razor by `sync.test.mjs`).
+- DNN-owned problems (e.g. `__doPostBack` links, ctl=login without h1) are
+  reported as annotations, not hidden: keep that distinction.
 
-## Shared change impact
+## Screenshot diffs
 
-```bash
-pnpm bond affected --base origin/main     # conservative: every dependent theme
-pnpm test:visual                          # precise: which themes actually change
-```
+Baselines are per machine (git-ignored). A diff = every client site changes:
+open `tests/test-results/**/*-diff.png`, confirm it is intended, then
+`pnpm test:browser:update`. Never update to make a red test green without
+looking.
 
-A theme that overrides the changed token shows no diff. Review every failing screenshot in the
-Playwright report; update baselines (`pnpm test:visual:update`, plus the Linux Docker command in
-docs/testing.md) only for intended changes, and say so in the PR.
+## Done means
 
-## Full run
-
-```bash
-pnpm check && pnpm lint && pnpm build:all && pnpm validate && pnpm test && pnpm test:visual
-```
+lint + build + validate + test + test:browser green, check:csharp after
+control changes, no new axe violations, budgets met.

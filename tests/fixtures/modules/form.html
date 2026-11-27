@@ -1,0 +1,33 @@
+<!-- A content/2sxc form with the .bond-form helpers and client-side validation
+     (forms component). Not on a fixture page: tests/browser/forms.spec.mjs
+     injects it into the article page, so it adds no screenshot baselines. -->
+<div class="bond-form" id="fx-validate">
+  <p class="bond-form__hint">Fields marked * are required.</p>
+  <div class="bond-form__group">
+    <label class="form-label bond-form__required" for="fv-name">Name</label>
+    <input class="form-control" id="fv-name" name="name" type="text" autocomplete="name" required>
+    <p class="bond-form__error bond-form__error--deferred">Enter your name.</p>
+  </div>
+  <div class="bond-form__group">
+    <label class="form-label bond-form__required" for="fv-email">Email</label>
+    <span class="bond-form__hint" id="fv-email-hint">Format: name@example.com</span>
+    <input class="form-control" id="fv-email" name="email" type="email" autocomplete="email" spellcheck="false" required aria-describedby="fv-email-hint" data-bond-error="fv-email-error">
+    <p class="bond-form__error bond-form__error--deferred" id="fv-email-error">Enter an email address like name@example.com.</p>
+  </div>
+  <div class="bond-form__group">
+    <label class="form-label bond-form__required" for="fv-topic">Topic</label>
+    <select class="form-select" id="fv-topic" name="topic" required>
+      <option value="" disabled selected>Choose a topic</option>
+      <option value="hosting">Hosting</option>
+      <option value="support">Support</option>
+    </select>
+    <p class="bond-form__error bond-form__error--deferred">Choose a topic.</p>
+  </div>
+  <div class="bond-form__group">
+    <label class="form-label" for="fv-message">Message</label>
+    <textarea class="form-control" id="fv-message" name="message"></textarea>
+  </div>
+  <div class="bond-form__actions">
+    <button type="button" class="btn btn-primary">Send</button>
+  </div>
+</div>

@@ -1,0 +1,8 @@
+{
+  "$schema": "../../../build/schema/component.schema.json",
+  "title": "Brand elements",
+  "description": "Huisstijl signature for content: label (eyebrow), highlighted keyword, facet first letter, lead, read-more link with arrow. All colours come from tokens, so they follow a client's brand.",
+  "styles": [
+    "_brand.scss"
+  ]
+}
