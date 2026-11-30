@@ -20,7 +20,9 @@ for (const name of ALL_PAGES) {
         main: document.querySelectorAll('main').length,
         // DNN renders its LinkButtons (login, search, register) as javascript:__doPostBack
         // links; those controls carry DNN's generated ids (dnn_...). Reported, not failed.
-        badLinks: [...document.querySelectorAll('a[href]')].filter((a) => /^\s*(javascript:|#\s*$)/i.test(a.getAttribute('href')) && !/^dnn_/.test(a.id)).map((a) => a.outerHTML.slice(0, 80)),
+        // DNN's field-help tooltip has a "pin" link (href="#", no id); the theme hides
+        // the tooltip on auth forms and shows its text as a hint (auth.js).
+        badLinks: [...document.querySelectorAll('a[href]')].filter((a) => /^\s*(javascript:|#\s*$)/i.test(a.getAttribute('href')) && !/^dnn_/.test(a.id) && !a.closest('.dnnTooltip')).map((a) => a.outerHTML.slice(0, 80)),
         dnnPostbackLinks: [...document.querySelectorAll('a[href^="javascript:__doPostBack"]')].map((a) => a.id),
         emptyLinks: [...document.querySelectorAll('a[href]')].filter((a) => !(a.textContent.trim() || a.getAttribute('aria-label') || a.querySelector('img[alt]:not([alt=""]), svg[aria-label]'))).map((a) => a.outerHTML.slice(0, 100)),
         imgNoAlt: [...document.querySelectorAll('img:not([alt])')].map((i) => i.src),

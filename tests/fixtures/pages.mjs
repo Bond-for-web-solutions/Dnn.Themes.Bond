@@ -18,6 +18,9 @@ export const PAGES = {
   register: { layout: 'auth', title: 'Register', level: 1, panes: { ContentPane: [m('register', 'Heading', 'Create an account')] } },
   // DNN shows ?ctl=login inside the current page's layout.
   'login-inline': { layout: 'default', title: 'Login', level: 1, ctl: 'Login', panes: { ContentPane: [m('login', 'Standard')] } },
+  // A site under construction: /login on the splash layout.
+  'login-splash': { layout: 'splash', title: 'Login', level: 0, home: true, ctl: 'Login', panes: { ContentPane: [m('login', 'None')] } },
+  sendpassword: { layout: 'auth', title: 'Reset password', level: 1, ctl: 'SendPassword', panes: { ContentPane: [m('sendpassword', 'Heading', 'Reset password')] } },
   splash: { layout: 'splash', title: 'Coming soon', level: 0, home: true, panes: {} },
   blank: { layout: 'blank', title: 'Print view', level: 2, panes: { ContentPane: [m('article')] } },
   // Variants selected through configuration (custom/config/theme.json on a site).

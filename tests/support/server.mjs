@@ -1,7 +1,7 @@
 // Test-only static server (127.0.0.1) for the browser tests.
 //   /page/<name>              a page from tests/fixtures/pages.mjs, rendered from the built theme
 //   /skin/<custom|none>/...   built skin files; custom/... comes from the client fixture
-//   /dnn/default.css          DNN 10's default.css (vendored)
+//   /dnn/<file>.css           DNN 10.4 stylesheets (vendored in tests/fixtures/dnn)
 //   /fixtures/img/...         fixture images
 import http from 'node:http';
 import zlib from 'node:zlib';
@@ -63,7 +63,7 @@ export function createServer() {
         return page ? send(res, 200, JSON.stringify(page.slots), 'application/json') : send(res, 404, '{}', 'application/json');
       }
       if (parts[0] === 'skin' && parts.length > 2) return serve(res, skinFile(parts[1], parts.slice(2).join('/')));
-      if (parts[0] === 'dnn' && parts[1] === 'default.css') return serve(res, path.join(repoRoot, 'tests', 'fixtures', 'dnn', 'default.css'));
+      if (parts[0] === 'dnn' && parts.length === 2 && /^[a-z0-9-]+\.css$/.test(parts[1])) return serve(res, path.join(repoRoot, 'tests', 'fixtures', 'dnn', parts[1]));
       if (parts[0] === 'fixtures' && parts[1] === 'img') return serve(res, path.join(repoRoot, 'tests', 'fixtures', 'img', path.basename(parts[2] || '')));
       if (url.pathname === '/favicon.ico') return send(res, 204, '');
       return send(res, 404, 'not found', 'text/plain');

@@ -10,16 +10,44 @@ CAPTCHA, validation and two-factor steps keep working); the theme styles them
 "Show password" toggle (WCAG 3.3.8). The styling applies wherever DNN shows
 these forms: on the dedicated auth layout and inside any layout (`?ctl=login`).
 
+### DNN's CSS has zero impact
+
+DNN always loads its own CSS with these forms: `default.css`, `admin.css` and
+the module's `module.css` (`DesktopModules/Admin/Authentication/`,
+`DesktopModules/Admin/Security/`, `Admin/Security/`). A theme cannot remove
+them: only `default.css` has a name to exclude, only from DNN 10.2, and that
+would also unstyle every other module on the page. So `_auth.scss` starts the
+auth forms from a clean slate: one `all: revert` (specificity 0,3,0, above
+every DNN auth selector) takes each element and its `::before`/`::after` back
+to the browser defaults, and the theme then styles everything with tokens.
+DNN's validator rule (0,3,1) gets its own reset.
+
+`tests/browser/auth-isolation.spec.mjs` proves it on every auth page (login on
+the auth, default and splash layouts, registration, password reset): each
+element's computed style is identical with and without DNN's stylesheets
+(vendored from a DNN 10.4 site in `tests/fixtures/dnn/`). After a DNN upgrade,
+refresh those files and run the test.
+
+Limits (DNN rules a theme cannot beat without ids or `!important`):
+`#socialControls` (float, padding-top) when a social login provider is
+installed, and DNN's `!important` left/top on the password strength tooltips.
+DNN's hover-only field help (its icon has `tabindex="-1"`) is hidden;
+`auth.js` shows the help text as a hint below the label instead.
+
 What `auth.js` adds, never changing values or submitting:
 
 - `autocomplete`, `inputmode`, `enterkeyhint` and spellcheck/autocapitalize
-  hints from DNN's field ids (an existing `autocomplete` is never replaced).
+  hints from DNN's field ids (an existing token is never replaced; DNN 10's
+  hard-coded `autocomplete="off"` on the login fields is, because it shuts out
+  password managers).
   A form with two password fields gets `new-password`; a registration form
   without a username field uses the e-mail field as `username`.
 - The password toggle is one icon `<button aria-pressed>` named "Show password"
   (`Js.ShowPasswordLabel`, also its tooltip): an eye, eye-off while the
   password is visible. `Js.ShowPassword`/`Js.HidePassword` are no longer shown
   but stay in `Bond.resx` (public keys).
+- DNN's field help (the tooltip text) as a visible hint below the label
+  (`.bond-auth__hint`, linked with `aria-describedby`).
 - DNN's own ASP.NET validators are mirrored into `aria-invalid` and
   `aria-describedby`; errors are announced in one polite live region
   (`data-bond-announcer`), and after a failed submit or a postback with

@@ -5,15 +5,17 @@
 | Lint | `pnpm lint` | Stylelint guard rails (scope, BEM, no Bootstrap restyling, client layer), ESLint security rules |
 | Integration | `pnpm test` | Build and package; every DNN guard rail fails with its code; install → customise → upgrade keeps the client layer; Cleanup; brand; adding/removing components; C# compile check; fixtures in sync |
 | C# compile check | `pnpm check:csharp` | `src/core/controls/*.ascx` compile against DNN 10.0.0 and 10.4.1 at C# 5 (.NET SDK needed; NuGet on first run) |
-| Browser | `pnpm test:browser` | Chrome, Edge, Firefox: 6 viewports (phone, landscape, tablet, laptop, desktop, ultrawide, touch), no horizontal scroll, screenshots, axe WCAG 2.2 AA, keyboard, target size, menus/dialog/consent/auth behaviour, SEO structure, custom layer, dark mode, Dutch texts; Chromium: Core Web Vitals |
+| Browser | `pnpm test:browser` | Chrome, Edge, Firefox: 6 viewports (phone, landscape, tablet, laptop, desktop, ultrawide, touch), no horizontal scroll, screenshots, axe WCAG 2.2 AA, keyboard, target size, menus/dialog/consent/auth behaviour, auth forms untouched by DNN's CSS (`auth-isolation.spec.mjs`), SEO structure, custom layer, dark mode, Dutch texts; Chromium: Core Web Vitals |
 
 ## How browser tests see a DNN page
 
 `tests/support/render.mjs` assembles pages from the **built** theme the way
 DNN does: includes inlined, slots resolved with the same precedence as
 `Slot.ascx`, `Bond.resx` texts, panes with modules in Bond containers, DNN
-skin-object markup from DNN's sources, stylesheets in DNN's order with DNN's
-real `default.css`, compression like IIS. Pages are defined in
+skin-object markup from DNN's sources, stylesheets in the order a DNN 10.4 site
+serves them with DNN's real CSS (`tests/fixtures/dnn/`: `default.css`, the
+site's CSS variables, and `admin.css` + `module.css` of the login,
+registration and password modules), compression like IIS. Pages are defined in
 `tests/fixtures/pages.mjs`; the client-layer fixture is
 `tests/fixtures/custom-acme/`. Drift tests keep the fixtures and the mirrored
 slot logic in sync with the real templates (`tests/integration/sync.test.mjs`).

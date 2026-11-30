@@ -6,7 +6,9 @@
 //   - <bond:Text> from App_LocalResources/Bond[.culture].resx
 //   - panes -> modules wrapped in Bond containers, DNNEmptyPane when empty
 //   - DNN skin objects -> the markup DNN 10 renders for them (from DNN sources)
-//   - stylesheets in DNN's order: default.css (5) -> skin.css (15) ->
+//   - stylesheets in the order a DNN 10.4 site serves them: the site's CSS
+//     variables -> default.css (5) -> admin.css + module.css of DNN's admin
+//     modules on the page (login, registration, password) -> skin.css (15) ->
 //     <layout>.css (20) -> custom.css (32); head.js in <head>, theme.js and
 //     custom.js at the end of the form
 // What cannot be emulated (C# in controls/*.ascx) is compile-checked instead
@@ -111,13 +113,27 @@ function renderControls(text, ctx, depth = 0) {
   });
 }
 
+// DNN's own admin modules: the stylesheets DNN registers with them (vendored in
+// tests/fixtures/dnn, order as served by a DNN 10.4 site) and their module
+// wrapper (no HTML module "Normal" span).
+const DNN_MODULES = {
+  login: ['admin.css', 'authentication-module.css'],
+  register: ['admin.css', 'registration-module.css'],
+  sendpassword: ['admin.css', 'security-module.css'],
+};
+
 function renderModule({ module, container = 'Standard', title }, ctx) {
   const id = ++moduleCounter;
   const html = read(path.join(fixtures, 'modules', `${module}.html`)).replace(/^<!--[\s\S]*?-->\s*/, '');
+  const dnnCss = DNN_MODULES[module];
+  for (const f of dnnCss || []) if (!ctx.dnnStyles.includes(`/dnn/${f}`)) ctx.dnnStyles.push(`/dnn/${f}`);
+  const content = dnnCss
+    ? `<div id="dnn_ctr${id}_ContentPane"><div id="dnn_ctr${id}_ModuleContent" class="DNNModuleContent ModC">${html}</div></div>`
+    : `<div id="dnn_ctr${id}_ContentPane"><div id="dnn_ctr${id}_ModuleContent" class="DNNModuleContent ModDNNHTMLC"><div id="dnn_ctr${id}_HtmlModule_lblContent" class="Normal">${html}</div></div></div>`;
   let markup = stripServer(read(path.join(containerDir, `${container}.ascx`)));
   markup = renderControls(markup, { ...ctx, moduleTitle: title || module });
-  markup = markup.replace(/<div id="ContentPane" runat="server"><\/div>/, `<div id="dnn_ctr${id}_ContentPane"><div id="dnn_ctr${id}_ModuleContent" class="DNNModuleContent ModDNNHTMLC"><div id="dnn_ctr${id}_HtmlModule_lblContent" class="Normal">${html}</div></div></div>`);
-  return `<div class="DnnModule DnnModule-DNN_HTML DnnModule-${id}"><a name="${id}"></a>${markup}</div>`;
+  markup = markup.replace(/<div id="ContentPane" runat="server"><\/div>/, content);
+  return `<div class="DnnModule ${dnnCss ? 'DnnModule-Admin' : 'DnnModule-DNN_HTML'} DnnModule-${id}"><a name="${id}"></a>${markup}</div>`;
 }
 
 function renderPanes(text, ctx) {
@@ -137,7 +153,7 @@ export function renderPage(name) {
   const config = { ...readJson(path.join(skinDir, 'config', 'theme.json')), ...(page.config || {}), ...(customDir ? readJson(path.join(customDir, 'config', 'theme.json')) : {}) };
   for (const k of Object.keys(config)) if (k.startsWith('$')) delete config[k];
   const texts = resx(page.culture);
-  const ctx = { page, config, customDir, customId: page.custom || 'none', texts, head: [], headScripts: [], bodyScripts: [], styles: [], slots: {} };
+  const ctx = { page, config, customDir, customId: page.custom || 'none', texts, head: [], headScripts: [], bodyScripts: [], styles: [], dnnStyles: [], slots: {} };
 
   let body = stripServer(expandIncludes(path.join(skinDir, `${page.layout}.ascx`)));
   body = renderControls(body, ctx);
@@ -155,7 +171,7 @@ export function renderPage(name) {
   bodyAttrs.push(`data-bond-i18n="${esc(JSON.stringify(i18n))}"`);
   if (config.colorMode === 'auto') ctx.headScripts.push(`/skin/${ctx.customId}/resources/js/color-mode.js`);
 
-  const css = ['/dnn/default.css', `/skin/${ctx.customId}/skin.css`];
+  const css = ['/dnn/dnn-css-variables.css', '/dnn/default.css', ...ctx.dnnStyles, `/skin/${ctx.customId}/skin.css`];
   if (fs.existsSync(path.join(skinDir, `${page.layout}.css`))) css.push(`/skin/${ctx.customId}/${page.layout}.css`);
   css.push(...ctx.styles);
   if (customDir && fs.existsSync(path.join(customDir, 'styles', 'custom.css'))) css.push(`/skin/${ctx.customId}/custom/styles/custom.css`);

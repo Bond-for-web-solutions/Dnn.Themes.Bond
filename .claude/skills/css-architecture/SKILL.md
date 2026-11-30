@@ -29,8 +29,12 @@ default.css (5, unlayered, element reset) → module CSS (10) → `skin.css` (15
   follow, add the mapping in `_bridge.scss` (needs `-rgb` twins for colours
   used with opacity).
 - DNN rule wins → match its specificity with one `.bond-theme` prefix (body
-  class); look up the rule in `tests/fixtures/dnn/default.css`. Never ids or
-  `!important`.
+  class); look up the rule in `tests/fixtures/dnn/` (DNN 10.4 CSS). Never ids
+  or `!important`.
+- Auth forms (`_auth.scss`): DNN's CSS is reverted (`all: revert` under
+  `$auth`, 0,3,0) and everything is styled from scratch; new rules go under
+  `#{$auth}` with at most one more class (Stylelint 0,4,2), states in
+  `:where()`. `auth-isolation.spec.mjs` fails if any DNN rule still shows.
 - New derived token (`var()` of another token) → add it to the
   `bond-alias-tokens` mixin so dark mode recomputes it.
 - Hard-coded colour/px spacing in a component → replace with a token.

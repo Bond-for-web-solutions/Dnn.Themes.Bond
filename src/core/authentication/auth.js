@@ -9,6 +9,7 @@
 //    identifiers (password managers, WCAG 1.3.5; modern-web-guidance
 //    autofill-sign-in-form / autofill-sign-up-form)
 //  - a "Show password" toggle button with aria-pressed (WCAG 3.3.8)
+//  - DNN's hover-only field help shown as a hint below the label
 //  - DNN validator messages -> aria-invalid + aria-describedby while shown,
 //    a polite announcement on change, focus to the first error after a
 //    failed submit or a postback with errors (accessible-error-announcement)
@@ -47,7 +48,10 @@ function setAutocomplete(form) {
   const emailIsUsername = isRegistration && !fields.some((f) => /username/i.test(f.id));
   for (const field of fields) {
     const id = (field.id || '').toLowerCase();
+    // DNN 10 hard-codes AUTOCOMPLETE="off" on the login fields, which shuts out
+    // password managers (WCAG 1.3.5): "off" is replaced, any real token kept.
     let token = field.getAttribute('autocomplete');
+    if (token && token.trim().toLowerCase() === 'off') token = null;
     if (!token) {
       if (field.type === 'password') token = newPassword || /confirm|new/.test(id) ? 'new-password' : 'current-password';
       else token = (TOKENS.find(([re]) => re.test(id)) || [])[1];
@@ -102,6 +106,25 @@ function addPasswordToggle(input) {
     input.focus();
   });
   wrap.appendChild(button);
+}
+
+// DNN's field help lives in a hover-only tooltip (its icon has tabindex="-1"),
+// hidden by _auth.scss: show the text as a hint below the label instead, and
+// link it to the field (WCAG 3.3.2).
+function addHints(form) {
+  for (const help of form.querySelectorAll('.dnnTooltip .dnnHelpText')) {
+    const label = help.closest('.dnnLabel');
+    const forId = label && label.querySelector('label[for]')?.htmlFor;
+    const field = forId && document.getElementById(forId);
+    const text = help.textContent.replace(/\s+/g, ' ').trim();
+    if (!field || !text) continue;
+    const hint = document.createElement('p');
+    hint.className = 'bond-auth__hint';
+    hint.id = `${forId}-bond-hint`;
+    hint.textContent = text;
+    label.after(hint);
+    field.setAttribute('aria-describedby', `${field.getAttribute('aria-describedby') || ''} ${hint.id}`.trim());
+  }
 }
 
 // --- DNN validators -> ARIA ------------------------------------------------
@@ -178,6 +201,7 @@ export function initAuth(root = document) {
     if (form.hasAttribute('data-bond-auth-ready') || (form.parentElement && form.parentElement.closest(SCOPES))) continue;
     form.setAttribute('data-bond-auth-ready', '');
     setAutocomplete(form);
+    addHints(form);
     for (const input of form.querySelectorAll('input[type="password"]')) addPasswordToggle(input);
     watchValidators(form);
     listen();
