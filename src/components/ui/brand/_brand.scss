@@ -1,0 +1,101 @@
+// Brand elements for content (HTML module, 2sxc views). Bond huisstijl 2027
+// signature, coloured only through tokens:
+//   <p class="bond-label">Werkwijze</p>
+//   <h2><span class="bond-facet">K</span>ennis groeit als mensen <span class="bond-mark">elkaar vinden</span>.</h2>
+//   <p class="bond-lead">...</p>
+//   <a class="bond-more" href="...">Lees meer</a>
+
+// Label: spaced capitals above a heading, in navigation or as a kicker.
+.bond-label {
+  /* stylelint-disable-next-line declaration-property-value-allowed-list -- content helper in editor HTML: its siblings are the editor's, like Bootstrap's content margins */
+  margin: 0 0 var(--bond-space-2);
+  font-size: var(--bond-font-size-label);
+  font-weight: var(--bond-font-weight-medium);
+  line-height: 1.35;
+  color: var(--bond-color-label);
+  text-transform: uppercase;
+  letter-spacing: var(--bond-letter-spacing-label);
+}
+
+// Markeerkop: one keyword per heading on a highlighter stroke (a hard-stop
+// gradient behind the lower part of the letters).
+.bond-mark {
+  padding: 0 .375rem;
+  background: linear-gradient(transparent 58%, var(--bond-color-highlight) 0);
+  box-decoration-break: clone;
+}
+
+// On an inverse surface (light text on a dark image, e.g. .bond-hero--image)
+// the stroke would sit under light letters: the whole keyword gets the
+// highlight and the "on primary" text colour instead. A style query lets any
+// surface opt in with --bond-surface: inverse; :where() is the fallback for
+// browsers without style queries.
+:where(.bond-hero--image) .bond-mark {
+  color: var(--bond-color-on-primary);
+  background: var(--bond-color-highlight);
+}
+
+@container style(--bond-surface: inverse) {
+  .bond-mark {
+    color: var(--bond-color-on-primary);
+    background: var(--bond-color-highlight);
+  }
+}
+
+// Facet first letter: wrap the first letter of a h1/h2 in .bond-facet.
+.bond-facet {
+  color: transparent;
+  background: var(--bond-facet);
+  background-clip: text;
+}
+
+// Forced colours (Windows contrast themes) drop backgrounds: keep the text.
+@media (forced-colors: active) {
+  .bond-facet {
+    color: CanvasText;
+  }
+}
+
+.bond-lead {
+  max-width: var(--bond-measure);
+  text-wrap: pretty;
+  font-size: var(--bond-font-size-lead);
+  line-height: 1.5;
+}
+
+// "Lees meer": underlined link followed by an arrow. The arrow is decorative
+// (empty alternative text; the first declaration is the fallback for
+// browsers without the "/ alt" syntax) and points the reading direction.
+// Several "Lees meer" links on one page need distinct names: add visually
+// hidden context, e.g. Lees meer<span class="visually-hidden"> over hosting</span>.
+.bond-more {
+  font-weight: var(--bond-font-weight-medium);
+}
+
+.bond-more::after {
+  display: inline-block;
+  padding: 0 0 0 .35em;
+  content: "\2192";
+  content: "\2192" / "";
+  color: var(--bond-color-label);
+}
+
+.bond-more:dir(rtl)::after {
+  padding: 0 .35em 0 0;
+  content: "\2190";
+  content: "\2190" / "";
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .bond-more::after {
+    transition: translate var(--bond-duration-fast) var(--bond-ease);
+  }
+
+  .bond-more:is(:hover, :focus-visible)::after {
+    translate: .2em;
+  }
+
+  .bond-more:dir(rtl):is(:hover, :focus-visible)::after {
+    translate: -.2em;
+  }
+}

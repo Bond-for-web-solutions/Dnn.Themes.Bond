@@ -1,0 +1,279 @@
+// ==========================================================================
+// Bond splash screen ("website under construction") -> <skin>/splash.css.
+// DNN loads <layout>.css next to the layout at priority 20, ONLY on pages that
+// use splash.ascx, so nothing here affects other layouts.
+//
+// Deliberately independent of the client brand: it reads no --bond-* tokens,
+// brings its own font (own family name) and logo, and pins every value it
+// would otherwise inherit, so the Bond splash looks the same on every site.
+// url() paths are relative to the skin root (where splash.css is written).
+// ==========================================================================
+
+// Bond huisstijl 2027: papier, koraal, antraciet, Museo Sans (300/500/700).
+// Own family name: a client's fonts can never replace it.
+@font-face {
+  font-family: "Bond Splash Sans";
+  font-style: normal;
+  font-weight: 300;
+  font-display: swap;
+  src: url("assets/fonts/bond/MuseoSans_300.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Bond Splash Sans";
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url("assets/fonts/bond/MuseoSans_500.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Bond Splash Sans";
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url("assets/fonts/bond/MuseoSans_700.woff2") format("woff2");
+}
+
+.bond-splash {
+  --bond-splash-ink: #383e42;
+  --bond-splash-ink-rgb: 56, 62, 66;
+  --bond-splash-ink-soft: #6b5a52;
+  --bond-splash-coral: #fc9f82;
+  --bond-splash-coral-deep: #a8432a;
+  --bond-splash-apricot: #f2c9b4;
+  --bond-splash-paper: #fbf6f1;
+  --bond-splash-sand: #f6ede4;
+  --bond-splash-ease: cubic-bezier(.22, .7, .25, 1);
+
+  position: relative;
+  // Clips the decorative colour blocks without making a scroll container.
+  overflow: clip;
+  isolation: isolate;
+  // Always light, whatever the site's colour mode: native controls in an
+  // optional module (contact form) match the paper background.
+  color-scheme: light;
+
+  box-sizing: border-box;
+  display: flex;
+  flex: 1 0 auto;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 100vh;
+  min-height: 100dvh;
+  padding: clamp(20px, 6vw, 40px);
+  font-family: "Bond Splash Sans", "Avenir Next", "Segoe UI", system-ui, sans-serif;
+  font-size: 1rem;
+  font-style: normal;
+  font-weight: 300;
+  line-height: 1.625;
+  color: var(--bond-splash-ink);
+  text-align: center;
+  text-transform: none;
+  letter-spacing: normal;
+  background: var(--bond-splash-paper);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+.bond-splash__inner {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: clamp(34px, 5vw + 12px, 44px);
+  align-items: center;
+  width: 100%;
+  max-width: 600px;
+}
+
+// Kleurvlakken: koraal block in the top corner, abrikoos beside it.
+.bond-splash::before,
+.bond-splash::after {
+  position: absolute;
+  inset-block-start: 0;
+  z-index: -1;
+  content: "";
+}
+
+.bond-splash::before {
+  inset-inline-end: 0;
+  width: clamp(72px, 22vw, 300px);
+  height: clamp(88px, 26vw, 360px);
+  background: var(--bond-splash-coral);
+}
+
+.bond-splash::after {
+  inset-inline-end: clamp(72px, 22vw, 300px);
+  width: clamp(28px, 8vw, 110px);
+  height: clamp(38px, 11vw, 150px);
+  background: var(--bond-splash-apricot);
+}
+
+// Logo as a CSS background: the layout needs no code block for SkinPath.
+.bond-splash__logo {
+  box-sizing: border-box;
+  display: block;
+  width: 100%;
+  max-width: clamp(160px, 44vw, 240px);
+  aspect-ratio: 176 / 58.24;
+  background: url("assets/images/bond/bond-woordmerk-antraciet.svg") center / contain no-repeat;
+
+  @media (prefers-reduced-motion: no-preference) {
+    animation: bond-splash-logo-in .8s var(--bond-splash-ease) .05s both;
+  }
+
+  // Forced colours (Windows High Contrast) may drop or keep the dark logo
+  // on a dark system background: draw the word mark in the system text colour.
+  @media (forced-colors: active) {
+    forced-color-adjust: none;
+    background: CanvasText;
+    mask: url("assets/images/bond/bond-woordmerk-antraciet.svg") center / contain no-repeat;
+  }
+}
+
+.bond-splash__title {
+  padding: 0;
+  margin: 0;
+  font-family: inherit;
+  // rem + vw: follows the visitor's text size; 26px at 375px, 40px from 667px.
+  font-size: clamp(1.625rem, .5rem + 4.8vw, 2.5rem);
+  font-weight: 700;
+  line-height: 1.15;
+  color: var(--bond-splash-ink);
+  letter-spacing: -.015em;
+  text-wrap: balance;
+
+  @media (prefers-reduced-motion: no-preference) {
+    animation: bond-splash-fade-up .7s var(--bond-splash-ease) .2s both;
+  }
+}
+
+.bond-splash__text {
+  max-width: 460px;
+  padding: 0;
+  margin: 0;
+  font-size: clamp(1rem, .5rem + 2vw, 1.25rem);
+  font-weight: 300;
+  line-height: 1.5;
+  color: var(--bond-splash-ink);
+  text-wrap: pretty;
+
+  @media (prefers-reduced-motion: no-preference) {
+    animation: bond-splash-fade-up .7s var(--bond-splash-ease) .33s both;
+  }
+}
+
+.bond-splash__pane {
+  width: 100%;
+  max-width: 440px;
+  text-align: start;
+}
+
+// Divider. Static: a short koraal bar. With motion allowed it becomes an
+// "in progress" bar that sweeps twice (4 s) and then rests, so nothing keeps
+// moving next to the content (WCAG 2.2.2 Pause, Stop, Hide: > 5 s needs a
+// pause control).
+.bond-splash__rule {
+  position: relative;
+  box-sizing: border-box;
+  width: 48px;
+  max-width: 70%;
+  height: 3px;
+  margin: 0;
+  overflow: clip;
+  background: var(--bond-splash-coral);
+  border: 0;
+  border-radius: 999px;
+  opacity: 1;
+
+  @media (prefers-reduced-motion: no-preference) {
+    width: 200px;
+    background: rgba(var(--bond-splash-ink-rgb), .1);
+    animation: bond-splash-fade-up .7s var(--bond-splash-ease) .46s both;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .bond-splash__rule::after {
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: 0;
+    width: 38%;
+    content: "";
+    background: linear-gradient(90deg, transparent, var(--bond-splash-coral) 50%, transparent);
+    border-radius: inherit;
+    transform: translateX(-130%);
+    animation: bond-splash-progress 2s ease-in-out 2;
+  }
+}
+
+.bond-splash__footer {
+  margin: 0;
+  font-size: .75rem;
+  font-weight: 500;
+  line-height: 1.6;
+  color: var(--bond-splash-ink-soft);
+  text-transform: uppercase;
+  letter-spacing: .24em;
+
+  @media (prefers-reduced-motion: no-preference) {
+    animation: bond-splash-fade-up .7s var(--bond-splash-ease) .6s both;
+  }
+}
+
+// Museo Sans has an x-height of exactly .5em: the fallback font is scaled to
+// the same x-height while the web font loads (less jump when it swaps in);
+// Museo itself renders unchanged. Only on the splash's own text: an inherited
+// adjustment would also rescale icon fonts in modules.
+.bond-splash__title,
+.bond-splash__text,
+.bond-splash__footer {
+  font-size-adjust: .5;
+}
+
+.bond-splash__link:is(:link, :visited) {
+  color: var(--bond-splash-coral-deep);
+  text-decoration: underline 2px var(--bond-splash-coral);
+  text-underline-offset: 4px;
+  transition: color 200ms ease;
+}
+
+.bond-splash__link:hover {
+  color: var(--bond-splash-ink);
+}
+
+@keyframes bond-splash-fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes bond-splash-logo-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(.97);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes bond-splash-progress {
+  0% {
+    transform: translateX(-130%);
+  }
+
+  100% {
+    transform: translateX(420%);
+  }
+}

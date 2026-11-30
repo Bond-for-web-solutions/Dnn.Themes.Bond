@@ -1,0 +1,60 @@
+// Notifications: Bootstrap alerts (.alert, already themed by the bridge) and
+// Bond's inline notice for content editors. DNN's own module messages
+// (.dnnFormMessage) are themed in core/styles/_dnn.scss.
+.bond-notice {
+  display: flex;
+  gap: var(--bond-space-3);
+  align-items: flex-start;
+  padding: var(--bond-space-3) var(--bond-space-4);
+  /* stylelint-disable-next-line declaration-property-value-allowed-list -- content helper in editor HTML, spaced in the flow like Bootstrap's .alert */
+  margin: var(--bond-space-3) 0;
+  color: var(--bond-color-text);
+  background: var(--bs-info-bg-subtle);
+  border-inline-start: 4px solid var(--bond-color-info);
+  border-radius: var(--bond-radius-md);
+  transition: opacity var(--bond-duration) var(--bond-ease), translate var(--bond-duration) var(--bond-ease);
+}
+
+// Dismissed (alerts.js): fades out before it is removed; slides up only
+// without a reduced-motion wish.
+.bond-notice[data-closing] {
+  opacity: 0;
+
+  @media (prefers-reduced-motion: no-preference) {
+    translate: 0 -.5rem;
+  }
+}
+
+.bond-notice--success {
+  background: var(--bs-success-bg-subtle);
+  border-color: var(--bond-color-success);
+}
+
+.bond-notice--warning {
+  background: var(--bs-warning-bg-subtle);
+  border-color: var(--bond-color-warning);
+}
+
+.bond-notice--danger {
+  background: var(--bs-danger-bg-subtle);
+  border-color: var(--bond-color-danger);
+}
+
+.bond-notice__body {
+  flex: 1 1 auto;
+  min-width: 0;
+  text-wrap: pretty;
+}
+
+.bond-notice__dismiss {
+  flex-shrink: 0;
+  min-width: 2.75rem;
+  min-height: 2.75rem;
+  padding: 0;
+  font: inherit;
+  font-weight: var(--bond-font-weight-medium);
+  color: inherit;
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+}

@@ -1,0 +1,113 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Bond Theme runtime configuration (config/theme.json, custom/config/theme.json)",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "$comment": {
+      "type": "string"
+    },
+    "header": {
+      "type": "string",
+      "description": "Variant name (components/<folder>/<variant>/), a client variant in custom/components/, or \"none\".",
+      "examples": [
+        "classic",
+        "centered",
+        "minimal",
+        "none"
+      ]
+    },
+    "footer": {
+      "type": "string",
+      "description": "Variant name (components/<folder>/<variant>/), a client variant in custom/components/, or \"none\".",
+      "examples": [
+        "columns",
+        "simple",
+        "none"
+      ]
+    },
+    "breadcrumb": {
+      "type": "string",
+      "description": "Variant name (components/<folder>/<variant>/), a client variant in custom/components/, or \"none\".",
+      "examples": [
+        "default",
+        "none"
+      ]
+    },
+    "subnav": {
+      "type": "string",
+      "description": "Variant name (components/<folder>/<variant>/), a client variant in custom/components/, or \"none\".",
+      "examples": [
+        "default",
+        "none"
+      ]
+    },
+    "search": {
+      "type": "string",
+      "description": "Variant name (components/<folder>/<variant>/), a client variant in custom/components/, or \"none\".",
+      "examples": [
+        "default",
+        "none"
+      ]
+    },
+    "language": {
+      "type": "string",
+      "description": "Variant name (components/<folder>/<variant>/), a client variant in custom/components/, or \"none\".",
+      "examples": [
+        "links",
+        "none"
+      ]
+    },
+    "offcanvas": {
+      "type": "string",
+      "description": "Variant name (components/<folder>/<variant>/), a client variant in custom/components/, or \"none\".",
+      "examples": [
+        "default",
+        "none"
+      ]
+    },
+    "back-to-top": {
+      "type": "string",
+      "description": "Variant name (components/<folder>/<variant>/), a client variant in custom/components/, or \"none\".",
+      "examples": [
+        "default",
+        "none"
+      ]
+    },
+    "consent": {
+      "type": "string",
+      "description": "Variant name (components/<folder>/<variant>/), a client variant in custom/components/, or \"none\".",
+      "examples": [
+        "banner",
+        "none"
+      ]
+    },
+    "colorMode": {
+      "enum": [
+        "light",
+        "dark",
+        "auto"
+      ],
+      "description": "light/dark force a mode (data-bs-theme on body); auto follows the visitor OS setting."
+    },
+    "stickyHeader": {
+      "type": "boolean"
+    },
+    "bootstrapJs": {
+      "type": "boolean",
+      "description": "Load Bootstrap bundle JS (dropdowns, collapse, modals in 2sxc apps). Off by default: ~23 KB."
+    },
+    "openGraph": {
+      "type": "boolean"
+    },
+    "structuredData": {
+      "type": "boolean"
+    },
+    "sxcQuickEdit": {
+      "type": "boolean"
+    }
+  }
+}

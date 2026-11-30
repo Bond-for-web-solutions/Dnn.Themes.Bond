@@ -1,0 +1,16 @@
+{
+  "$schema": "../../../../build/schema/component.schema.json",
+  "title": "Section navigation",
+  "description": "Pages below the current top-level page, for the sidebar layout.",
+  "slot": {
+    "name": "subnav",
+    "folder": "navigation/subnav",
+    "variant": "default"
+  },
+  "styles": [
+    "_subnav.scss"
+  ],
+  "menus": [
+    "sub"
+  ]
+}

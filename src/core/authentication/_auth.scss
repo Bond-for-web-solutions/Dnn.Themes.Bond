@@ -1,0 +1,402 @@
+// ==========================================================================
+// Bond authentication styling: DNN's own login, registration and password
+// forms, on ANY layout (DNN shows ?ctl=login inside the current page's
+// layout, also on the splash layout) and on the dedicated "auth" layout.
+//
+// The forms are not replaced or cloned: every authentication provider,
+// CAPTCHA, validation and two-factor step keeps working.
+//
+// DNN's CSS has zero impact here. A theme cannot stop DNN from loading
+// default.css, admin.css and the modules' module.css (only default.css has a
+// name to exclude, and only from DNN 10.2), and their rules change per DNN
+// version. So the auth forms start from a clean slate: one `all: revert`
+// takes every element (and ::before/::after) back to the browser defaults,
+// cancelling every DNN rule whatever its properties; the rules below then
+// style everything. tests/browser/auth-isolation.spec.mjs proves it: the
+// forms render identically with and without DNN's stylesheets.
+//
+// Specificity: $auth is (0,3,0), above DNN's strongest auth selectors
+// (`.dnnFormItem input[type="text"]`, (0,2,1)). Rules below add at most one
+// class and two elements (Stylelint's 0,4,2); states and structure go in
+// :where() so they add nothing. Known limits (DNN, not ours): the id rule
+// `#socialControls` (float, padding-top) when a social login provider is
+// installed, and DNN's `!important` on .dnnFormHelp (hidden here) and on the
+// password tooltips' left/top.
+// ==========================================================================
+$auth: ".bond-theme :is(.dnnForm.dnnLogin, .dnnForm.dnnRegistrationForm, .bond-auth-page .dnnForm, .bond-auth-layout .dnnForm)";
+
+// --- 1. Clean slate ---------------------------------------------------------
+// Inherited properties (font, colour) come from the root below; box-sizing is
+// Bootstrap's border-box, as everywhere else in the theme.
+#{$auth} :where(*),
+#{$auth}::before,
+#{$auth}::after,
+#{$auth} :where(*)::before,
+#{$auth} :where(*)::after {
+  all: revert;
+  box-sizing: border-box;
+}
+
+#{$auth} {
+  all: revert;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: var(--bond-space-4);
+  width: 100%;
+  max-width: 28rem;
+  /* stylelint-disable-next-line declaration-property-value-allowed-list -- centres DNN's form inside module content we do not own */
+  margin: 0 auto;
+  font-family: var(--bond-font-body);
+  font-size: var(--bond-font-size-base);
+  font-weight: var(--bond-font-weight-body);
+  line-height: var(--bond-line-height);
+  color: var(--bond-color-text);
+  text-align: start;
+  overflow-wrap: break-word;
+  // Native checkboxes (Remember login, terms) in the brand (brand-consistent-forms).
+  accent-color: var(--bond-color-primary-strong);
+}
+
+// --- 2. Structure -------------------------------------------------------------
+// DNN nests its forms in wrapper divs (panels, provider containers): every
+// wrapper is a column with the theme's gap, so space comes from one place.
+#{$auth} div {
+  display: flex;
+  flex-direction: column;
+  gap: var(--bond-space-4);
+  min-width: 0;
+}
+
+// One form row: label, field, validator messages.
+#{$auth} .dnnFormItem {
+  gap: var(--bond-space-2);
+}
+
+#{$auth} label {
+  font-weight: var(--bond-font-weight-medium);
+  cursor: default;
+}
+
+// A field label (text, or DNN's <span> with the text) and its asterisk:
+// flex drops the whitespace DNN leaves around the span.
+#{$auth} :where(.dnnLabel) label {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+}
+
+// Layout spacers DNN renders as empty or &nbsp; labels next to buttons and
+// checkboxes (real labels are <label> elements).
+#{$auth} span.dnnFormLabel,
+#{$auth} .dnnFormHelp,
+#{$auth} .dnnTooltip {
+  display: none;
+}
+
+// Field help from DNN's tooltip, shown as a hint below the label (auth.js;
+// DNN's own tooltip is hover-only and out of keyboard reach).
+#{$auth} .bond-auth__hint {
+  margin: 0;
+  font-size: var(--bond-font-size-sm);
+  color: var(--bond-color-text-muted);
+}
+
+// Required asterisk on the label of a required field (DNN marks the row or,
+// in registration, the field itself). Fields carry aria-required, so it is
+// visual only.
+#{$auth} .dnnFormItem:where(.dnnFormRequired, :has(.dnnFormRequired, [aria-required="true"])) :where(.dnnLabel) label::after,
+#{$auth} span.dnnFormRequired::after {
+  padding: 0 0 0 .2em;
+  color: var(--bond-color-danger);
+  content: "*";
+  content: "*" / "";
+}
+
+// Social / external login providers: no empty block when none is installed.
+#{$auth} .dnnSocialRegistration:where(:not(:has(li))) {
+  display: none;
+}
+
+#{$auth} ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--bond-space-2) var(--bond-space-3);
+  align-items: center;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+// --- 3. Fields --------------------------------------------------------------
+#{$auth} input:where([type="text"], [type="email"], [type="password"], [type="tel"], [type="number"], [type="url"], [type="search"], :not([type])),
+#{$auth} select,
+#{$auth} textarea {
+  width: 100%;
+  min-height: 2.75rem;
+  padding: .5rem .75rem;
+  font: inherit;
+  color: var(--bond-color-text);
+  background: var(--bond-color-surface-raised);
+  border: 1px solid var(--bond-color-input-border);
+  border-radius: var(--bond-radius-md);
+}
+
+#{$auth} :focus-visible {
+  outline: var(--bond-focus-width) solid var(--bond-focus-color);
+  outline-offset: var(--bond-focus-offset);
+}
+
+#{$auth} :where(input, select, textarea):focus-visible {
+  border-color: var(--bond-color-primary-strong);
+  outline-offset: 1px;
+}
+
+// Autofilled fields (autofill-highlight-inputs): the browser's tint stays,
+// plus a non-colour inset ring that does not shift the layout.
+#{$auth} :autofill {
+  border-color: var(--bond-color-primary-strong);
+  box-shadow: inset 0 0 0 1px var(--bond-color-primary-strong);
+}
+
+// A field whose DNN validator message is shown (auth.js sets aria-invalid
+// from DNN's own validators; DNN validates, the theme only shows it).
+#{$auth} :where(input, select, textarea)[aria-invalid="true"] {
+  background-color: var(--bs-danger-bg-subtle);
+  border-color: var(--bond-color-danger);
+}
+
+#{$auth} .dnnFormItem:where(:has([aria-invalid="true"])) label {
+  color: var(--bond-color-danger);
+}
+
+// Checkbox rows (Remember login, terms): 44 px target, label beside the box.
+#{$auth} input[type="checkbox"] {
+  inline-size: 1.25em;
+  block-size: 1.25em;
+  margin: 0;
+  cursor: pointer;
+}
+
+#{$auth} .dnnLoginRememberMe {
+  display: flex;
+  gap: var(--bond-space-2);
+  align-items: center;
+}
+
+#{$auth} .dnnLoginRememberMe label {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 2.75rem;
+  font-weight: var(--bond-font-weight-body);
+  cursor: pointer;
+}
+
+// --- 4. Messages --------------------------------------------------------------
+// Boxes (info, summaries) are divs; ASP.NET validators are spans.
+#{$auth} div.dnnFormMessage {
+  @include bond-dnn-message;
+}
+
+#{$auth} div.dnnFormSuccess {
+  @include bond-dnn-message-tone(success);
+}
+
+#{$auth} div.dnnFormWarning {
+  @include bond-dnn-message-tone(warning);
+}
+
+#{$auth} div:where(.dnnFormError, .dnnFormValidationSummary) {
+  @include bond-dnn-message-tone(danger);
+}
+
+// Validator messages below the field, never colour alone (glyph + DNN's
+// text). `display` stays DNN's: ASP.NET validators show/hide themselves inline.
+// DNN's floating tooltip rule `.dnnFormItem span.dnnFormMessage.dnnFormError`
+// (0,3,1) outranks the clean slate, so these reset themselves.
+#{$auth} span.dnnFormError,
+#{$auth} span.dnnFormError::after {
+  all: revert;
+  box-sizing: border-box;
+}
+
+#{$auth} span.dnnFormError {
+  font-size: var(--bond-font-size-sm);
+  font-weight: var(--bond-font-weight-medium);
+  color: var(--bond-color-danger);
+}
+
+#{$auth} span.dnnFormError::before {
+  padding: 0 .35em 0 0;
+  content: "\26A0\FE0E";
+  content: "\26A0\FE0E" / "";
+}
+
+// --- 5. Actions -------------------------------------------------------------
+#{$auth} a {
+  color: var(--bond-color-link);
+  text-decoration-color: var(--bond-color-link-underline);
+  text-decoration-thickness: var(--bond-link-underline-width);
+  text-underline-offset: .2em;
+}
+
+#{$auth} a:where(:hover) {
+  color: var(--bond-color-link-hover);
+}
+
+// :is(a, button, input) puts the actions above the plain link rule (0,3,1).
+#{$auth} :is(a, button, input):where(.dnnPrimaryAction, .dnnSecondaryAction, .dnnTertiaryAction) {
+  @include bond-dnn-action;
+}
+
+#{$auth} .dnnPrimaryAction {
+  @include bond-dnn-action-primary;
+}
+
+#{$auth} .dnnPrimaryAction:where(:hover, :focus-visible) {
+  @include bond-dnn-action-primary-hover;
+}
+
+#{$auth} :is(a, button, input):where(.dnnSecondaryAction, .dnnTertiaryAction) {
+  @include bond-dnn-action-secondary;
+}
+
+#{$auth} :is(a, button, input):where(.dnnSecondaryAction, .dnnTertiaryAction):hover {
+  @include bond-dnn-action-secondary-hover;
+}
+
+// DNN's login script marks a clicked action while the postback runs.
+#{$auth} .dnnDisabledAction {
+  cursor: progress;
+  opacity: .65;
+}
+
+// --- 6. DNN's password strength meter (registration, password reset) --------
+// dnn.PasswordStrength.js wraps the field and adds a meter and a rules
+// tooltip it shows and hides itself (inline display).
+#{$auth} .password-strength-container {
+  display: flex;
+  flex-direction: column;
+  gap: var(--bond-space-1);
+  width: 100%;
+}
+
+#{$auth} .meter {
+  width: 100%;
+  visibility: hidden;
+}
+
+#{$auth} .meter:where(.visible) {
+  visibility: visible;
+}
+
+#{$auth} .meter > div {
+  flex-direction: row;
+  flex-wrap: wrap;
+  gap: var(--bond-space-1);
+}
+
+#{$auth} .meter span {
+  flex: 1 1 0;
+  block-size: .25rem;
+  background: var(--bond-color-input-border);
+  border-radius: var(--bond-radius-sm);
+}
+
+#{$auth} .meter label {
+  flex: 1 0 100%;
+  font-size: var(--bond-font-size-sm);
+  font-weight: var(--bond-font-weight-body);
+  text-align: end;
+}
+
+#{$auth} :where(.password-strength-tooltip, .confirm-password-tooltip) {
+  @include bond-dnn-message;
+}
+
+// --- 7. Password visibility toggle added by auth.js ---------------------------
+#{$auth} .bond-password {
+  position: relative;
+  display: block;
+  width: 100%;
+}
+
+// Typed text never runs under the toggle (the field keeps its id/name/type swap).
+#{$auth} .bond-password > input {
+  padding: .5rem 3.25rem .5rem .75rem;
+}
+
+#{$auth} .bond-password__toggle {
+  position: absolute;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  inset-block: 0;
+  inset-inline-end: 0;
+  width: 2.75rem;
+  padding: 0;
+  color: var(--bond-color-text-muted);
+  cursor: pointer;
+  background: transparent;
+  border: 0;
+  border-start-end-radius: var(--bond-radius-md);
+  border-end-end-radius: var(--bond-radius-md);
+}
+
+#{$auth} .bond-password__toggle:where(:hover) {
+  color: var(--bond-color-primary-strong);
+}
+
+// Single-colour icon: an SVG mask filled with currentcolor. forced-color-adjust
+// keeps it visible in forced-colours mode (the fill follows the forced text colour).
+#{$auth} .bond-password__icon {
+  display: block;
+  width: 1.25rem;
+  height: 1.25rem;
+  background: currentcolor;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z'/%3E%3Ccircle cx='12' cy='12' r='3'/%3E%3C/svg%3E") center / contain no-repeat;
+  forced-color-adjust: none;
+}
+
+// Pressed (password visible): only the icon changes, to eye-off (a shape
+// change, not colour alone).
+#{$auth} :where([aria-pressed="true"]) > .bond-password__icon {
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M10.7 5.1A10 10 0 0 1 12 5c6.5 0 10 7 10 7a17 17 0 0 1-2.2 3.2M6.6 6.6C3.7 8.4 2 12 2 12s3.5 7 10 7a9.7 9.7 0 0 0 5.4-1.6M9.9 9.9a3 3 0 0 0 4.2 4.2M2 2l20 20'/%3E%3C/svg%3E");
+}
+
+// --- 8. Browsers without accent-color (brand-consistent-forms) ---------------
+// A drawn checkbox on the native input - same element, keyboard and form value.
+@supports not (accent-color: auto) {
+  #{$auth} input:where([type="checkbox"]) {
+    display: inline-grid;
+    place-content: center;
+    appearance: none;
+    background: var(--bond-color-surface-raised);
+    border: 2px solid var(--bond-color-input-border);
+    border-radius: var(--bond-radius-sm);
+  }
+
+  #{$auth} input:where([type="checkbox"])::before {
+    inline-size: .75em;
+    block-size: .75em;
+    content: "";
+    background-color: var(--bond-color-surface-raised);
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='20 6 9 17 4 12'/%3E%3C/svg%3E") no-repeat center / contain;
+    scale: 0;
+  }
+
+  #{$auth} input:where([type="checkbox"]):checked {
+    background: var(--bond-color-primary-strong);
+    border-color: var(--bond-color-primary-strong);
+  }
+
+  #{$auth} input:where([type="checkbox"]):checked::before {
+    scale: 1;
+  }
+
+  @media (forced-colors: active) {
+    #{$auth} input:where([type="checkbox"])::before {
+      background-color: CanvasText;
+    }
+  }
+}

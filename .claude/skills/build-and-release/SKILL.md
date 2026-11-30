@@ -1,39 +1,34 @@
 ---
 name: build-and-release
-description: Build one or all DNN themes, read build reports, package and verify DNN install ZIPs, deploy to a local DNN dev site safely, and cut a release (version bump, snapshot, tag, draft GitHub release, rollback). Use for "build bond", "package dzp", "why did the build fail (BONDnnn)", "deploy locally", "release/tag a theme", or VS Code task questions.
+description: Build, validate and package the Bond Theme, read build reports and BOND error codes, check server code against DNN, and cut a release (version bump, release notes, snapshot for Cleanup, tag, draft GitHub release). Use for "build", "package", "why did the build fail (BONDnnn)", "release a new version", or VS Code task questions.
 ---
 
 # Build and release
 
-References: `docs/build-system.md` (commands, publish/ contract, BOND codes) and `docs/deployment.md`
-(local deploy guards, releases, rollback).
+Docs: `docs/build-system.md` (all codes), `docs/upgrading.md`.
 
 ## Build
 
-```bash
-pnpm build <id>                                          # production + ZIP + reports
-node packages/build/bin/bond.mjs build <id> --mode development [--package]
-pnpm build:all
-pnpm validate                                            # re-verify publish/ (files, ZIP, checksums)
-```
+`pnpm build` (production + ZIP) · `pnpm build:dev` · `pnpm dev` (watch) ·
+`pnpm validate` · `pnpm check:csharp`. Output in `publish/`
+(never edit). Reports: `reports/build-manifest.json` (sizes, budgets, slots,
+cleanup), `validation.json`, `last-failure.json` after a failure.
 
-On failure, read the first `error BONDnnn` line: it names the source file and line. Fix the source, never
-`publish/`. A failed build leaves the previous output and writes `reports/last-failure.json`.
+Errors are `file(line,col): error BONDnnn` — look the code up in
+`docs/build-system.md`, fix the SOURCE file named, rebuild. A failed build
+leaves the previous output untouched and makes `validate` fail.
 
-## Local deploy (development sites only)
+## Trying a build in DNN
 
-Requires `.env.json` (git-ignored, copy `.env.example.json`) with `themes.<theme>.siteRoot` (or the fallback `siteRoot`) pointing at a local DNN site. Always dry-run first:
-`node packages/build/bin/bond.mjs deploy <id> --dry-run`. Never copy files into `C:\DNN\*` by hand,
-never use `--adopt` without the user confirming the folder is this theme, and never deploy to
-shared/staging/production servers.
+There is no deploy command. The user installs
+`publish/packages/*.zip` in DNN (Settings > Extensions). Never
+write to a DNN site yourself.
 
-## Release a theme
+## Release
 
-1. Version bump in `themes/<id>/package.json`; update `themes/<id>/package/ReleaseNotes.txt` (list visible
-   and breaking changes).
-2. `pnpm build <id>` then `pnpm bond snapshot <id>`; commit `themes/<id>/releases/<ver>.files.json`.
-3. After merge to main: `git tag <id>@<x.y.z>` and push the tag. The Release workflow creates a
-   **draft** release with ZIP + SHA256SUMS + build-manifest + provenance. A human publishes it.
-   Ask before pushing tags.
-4. Rollback = re-release the previous tag's content under a higher patch version (DNN refuses
-   downgrades); see `docs/deployment.md#rollback`.
+1. `bond.config.json` version (semver; major if the public API changes —
+   `docs/upgrading.md`), `src/package/ReleaseNotes.txt`.
+2. `pnpm lint && pnpm build && pnpm validate && pnpm check:csharp && pnpm test && pnpm test:browser`.
+3. `pnpm snapshot` → commit `releases/<dnn-version>.files.json`.
+4. Tag `v<version>` (Release workflow: verify, attest, draft release).
+Commit/tag/push only when the user asks.

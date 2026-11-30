@@ -17,27 +17,33 @@ const browserSecurity = {
     { selector: "CallExpression[callee.name='setTimeout'][arguments.0.type='Literal']", message: 'String argument to setTimeout is eval.' },
     { selector: "CallExpression[callee.name='setInterval'][arguments.0.type='Literal']", message: 'String argument to setInterval is eval.' },
     { selector: "AssignmentExpression[left.property.name=/^on[a-z]+$/]", message: 'Use addEventListener instead of on* properties.' },
+    { selector: "MemberExpression[property.name=/^(innerHTML|outerHTML)$/]", message: 'No innerHTML/outerHTML: build DOM with createElement + textContent.' },
+    { selector: "CallExpression[callee.property.name='insertAdjacentHTML']", message: 'No insertAdjacentHTML: build DOM with createElement + textContent.' },
   ],
   'no-unsanitized/method': 'error',
   'no-unsanitized/property': 'error',
 };
 
 export default [
-  { ignores: ['publish/**', 'node_modules/**', '**/node_modules/**', '**/test-results/**', '**/playwright-report/**', 'install/**', 'themes/*/skin/resources/vendor/**'] }, // third-party dist files, shipped unmodified (see the README.txt next to each)
+  { ignores: ['publish/**', 'node_modules/**', '**/test-results/**', '**/playwright-report/**', 'tests/fixtures/**'] },
   js.configs.recommended,
   {
-    files: ['packages/*/src/**/*.js', 'themes/*/scripts/**/*.js', 'packages/build/templates/theme/scripts/**/*.js'],
+    files: ['src/**/*.js'],
     languageOptions: { ecmaVersion: 2022, sourceType: 'module', globals: { ...globals.browser, Sys: 'readonly' } },
     plugins: { 'no-unsanitized': noUnsanitized },
     rules: { ...browserSecurity, 'no-console': ['warn', { allow: ['error', 'warn'] }] },
   },
   {
-    files: ['**/*.mjs', 'tests/**/*.js'],
+    files: ['src/custom/**/*.js'],
+    languageOptions: { sourceType: 'script' },
+  },
+  {
+    files: ['**/*.mjs'],
     languageOptions: { ecmaVersion: 2024, sourceType: 'module', globals: { ...globals.node } },
     rules: { 'no-unused-vars': ['error', { argsIgnorePattern: '^_' }] },
   },
   {
-    files: ['tests/**/*.spec.mjs', 'tests/**/*.mjs'],
+    files: ['tests/**/*.mjs'],
     languageOptions: { globals: { ...globals.node, ...globals.browser } },
   },
 ];

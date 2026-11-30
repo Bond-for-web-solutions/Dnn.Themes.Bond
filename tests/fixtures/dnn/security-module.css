@@ -1,0 +1,11 @@
+/*! Vendored for tests only: DNN Platform Admin/Security/module.css (SendPassword, PasswordReset)
+ * (copied from a DNN 10.4 installation). DNN Platform is MIT licensed, (c) .NET Foundation.
+ * Never shipped in a theme. */
+	.dnnSendPasswordContent input[type=text]{width:35%;}
+	.dnnSendPasswordContent ul.dnnActions{margin:0;border:none;padding:0;}
+	.dnnSendPasswordContent{width:550px;}
+    
+    .dnnPasswordResetContent input[type=text]{width:45%;}
+	.dnnPasswordResetContent ul.dnnActions{margin:0;border:none;padding:0;}
+	.dnnPasswordResetContent{width:550px;}
+	.dnnPasswordResetContent .confirm-password-tooltip{ left: 3% !important; }

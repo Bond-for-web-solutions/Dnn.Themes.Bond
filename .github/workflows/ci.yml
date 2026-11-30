@@ -1,5 +1,6 @@
-# CI: validates every PR and push to main. Never deploys anything.
+# CI: validates the Bond Theme. Never deploys anything.
 # Actions are pinned to full commit SHAs (tags are mutable); Dependabot bumps them.
+# Triggers are manual for now; enable pull_request/push when the team is ready.
 name: CI
 
 on:
@@ -17,17 +18,17 @@ concurrency:
 
 jobs:
   verify:
-    name: Build & test (${{ matrix.os }})
+    name: Build, guard rails & integration tests (${{ matrix.os }})
     strategy:
       fail-fast: false
       matrix:
         os: [ubuntu-latest, windows-latest]
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 20
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          fetch-depth: 0 # git history: build traceability, migration parity tests, `bond affected`
+          fetch-depth: 0 # build traceability (commit time = ZIP timestamps)
           persist-credentials: false
       - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1 (version from package.json "packageManager")
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
@@ -36,48 +37,48 @@ jobs:
           cache: pnpm
       - name: Install (frozen lockfile, lifecycle scripts blocked by pnpm-workspace.yaml)
         run: pnpm install --frozen-lockfile
-      - name: Architecture checks
-        run: pnpm run check
-      - name: Lint
+      - name: Lint (Stylelint guard rails + ESLint security rules)
         run: pnpm run lint
-      - name: Build all themes (production)
-        run: pnpm run build:all
+      - name: Build (production package)
+        run: pnpm run build
       - name: Re-verify published output
         run: pnpm run validate
-      - name: Integration tests
+      - name: Compile-check server code against DNN 10.0 and 10.4 (C# 5)
+        run: pnpm run check:csharp
+      - name: Integration tests (package, upgrade safety, guard rails, tools)
         run: pnpm test
-      - name: Record package checksums
+      - name: Record package checksum
         shell: bash
-        run: cat publish/*/packages/SHA256SUMS | sort | tee "checksums-${{ runner.os }}.txt"
+        run: cat publish/packages/SHA256SUMS | tee "checksums-${{ runner.os }}.txt"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: dnn-packages-${{ runner.os }}
+          name: bond-theme-${{ runner.os }}
           path: |
-            publish/*/packages/
-            publish/*/reports/
+            publish/packages/
+            publish/reports/
             checksums-*.txt
           retention-days: 14
           if-no-files-found: error
 
   reproducible:
-    name: Same packages on Linux and Windows
+    name: Same package on Linux and Windows
     needs: verify
     runs-on: ubuntu-latest
     steps:
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
-          pattern: dnn-packages-*
+          pattern: bond-theme-*
           merge-multiple: false
       - name: Compare checksums
         run: |
-          diff -u dnn-packages-Linux/checksums-Linux.txt dnn-packages-Windows/checksums-Windows.txt
-          echo "Install ZIPs are byte-identical across operating systems." >> "$GITHUB_STEP_SUMMARY"
+          diff -u bond-theme-Linux/checksums-Linux.txt bond-theme-Windows/checksums-Windows.txt
+          echo "The install ZIP is byte-identical across operating systems." >> "$GITHUB_STEP_SUMMARY"
 
-  visual:
-    name: Visual regression & CSS isolation
+  browsers:
+    name: Browsers (responsive, a11y, behaviour, SEO, Core Web Vitals, custom layer)
     needs: verify
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -91,15 +92,10 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - name: Browsers (Chromium, Firefox, Edge)
         run: pnpm exec playwright install --with-deps chromium firefox msedge
-      - name: Impact analysis
-        if: github.event_name == 'pull_request'
+      - name: Playwright in Chromium, Edge and Firefox
         env:
-          BASE_REF: ${{ github.base_ref }} # via env, never interpolated into the script
-        run: |
-          echo "### Themes affected by this PR" >> "$GITHUB_STEP_SUMMARY"
-          node packages/build/bin/bond.mjs affected --base "origin/$BASE_REF" | sed 's/^/- /' >> "$GITHUB_STEP_SUMMARY"
-      - name: Playwright in Chromium, Edge and Firefox (screenshots, isolation, behaviour, migration parity)
-        run: pnpm run test:visual
+          BOND_EDGE: '1'
+        run: pnpm run test:browser
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: failure()
         with:

@@ -1,0 +1,77 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Bond Theme component contract (components/**/component.json)",
+  "type": "object",
+  "required": [
+    "title",
+    "description"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "$comment": {
+      "type": "string"
+    },
+    "title": {
+      "type": "string"
+    },
+    "description": {
+      "type": "string"
+    },
+    "slot": {
+      "type": "object",
+      "required": [
+        "name",
+        "folder",
+        "variant"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9-]*$"
+        },
+        "folder": {
+          "type": "string"
+        },
+        "variant": {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9-]*$"
+        }
+      }
+    },
+    "styles": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "(^|/)_[A-Za-z0-9-]+\\.scss$"
+      }
+    },
+    "scripts": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "\\.js$"
+      }
+    },
+    "requires": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "menus": {
+      "type": "array",
+      "items": {
+        "enum": [
+          "main",
+          "mobile",
+          "sub",
+          "footer"
+        ]
+      }
+    }
+  }
+}

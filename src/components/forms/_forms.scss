@@ -1,0 +1,102 @@
+// Forms: Bootstrap's form controls (already themed by the bridge) plus a few
+// Bond helpers for content and 2sxc forms: stacked groups, required marker,
+// accessible error text, comfortable touch targets.
+//
+// Validation (modern-web-guidance: validate-input-after-interaction,
+// required-field-feedback, select-menu-interaction, style-parent-with-has):
+// errors appear only after the user changed and left a field, or tried to
+// submit (:user-invalid, never the raw :invalid), and disappear as soon as the
+// value is fixed. A server-side error is marked with aria-invalid="true".
+// Markup: give the field data-bond-error="<id of its error>" or put a
+// .bond-form__error--deferred in its .bond-form__group; forms.js keeps
+// aria-invalid and aria-describedby in sync and announces the error.
+.bond-form {
+  display: grid;
+  gap: var(--bond-space-3);
+  max-width: 40rem;
+  // Native checkboxes, radios, ranges and progress bars in the brand
+  // (brand-consistent-forms); 3:1 against the surface in light and dark.
+  accent-color: var(--bond-color-primary-strong);
+}
+
+.bond-form__group {
+  display: grid;
+  gap: var(--bond-space-1);
+}
+
+// Required fields carry the `required` attribute (screen readers announce
+// "required"), so the asterisk is visual only: empty alternative text.
+// Explain it once above the form ("Fields marked * are required.").
+.bond-form__required::after {
+  padding: 0 0 0 .15em;
+  color: var(--bond-color-danger);
+  content: "*";
+  content: "*" / "";
+}
+
+.bond-form__hint {
+  font-size: var(--bond-font-size-sm);
+  color: var(--bond-color-text-muted);
+}
+
+// Error text: never colour alone - a warning glyph and the message, worded as
+// an error ("Enter an email address like name@example.com.").
+.bond-form__error {
+  font-size: var(--bond-font-size-sm);
+  font-weight: var(--bond-font-weight-medium);
+  color: var(--bond-color-danger);
+}
+
+.bond-form__error::before {
+  display: inline-block;
+  padding: 0 .35em 0 0;
+  content: "\26A0\FE0E";
+  content: "\26A0\FE0E" / "";
+}
+
+// Client-side message: hidden until its group holds a user-invalid field.
+.bond-form__error--deferred {
+  display: none;
+}
+
+.bond-form__group:has(:user-invalid) .bond-form__error--deferred {
+  display: block;
+}
+
+// The field itself: border plus a tinted fill (the text says what is wrong).
+.bond-form__group :is(:user-invalid, [aria-invalid="true"]) {
+  background-color: var(--bs-danger-bg-subtle);
+  border-color: var(--bond-color-danger);
+}
+
+// Format hints turn into the error colour while the field is wrong.
+.bond-form__group:has(:user-invalid, [aria-invalid="true"]) .bond-form__hint {
+  color: var(--bond-color-danger);
+}
+
+// Autofilled fields (autofill-highlight-inputs): keep the browser's own tint,
+// add a non-colour cue that does not shift the layout (an inset ring), and
+// keep the focus ring when the field is focused.
+.bond-form__group :autofill {
+  border-color: var(--bond-color-primary-strong);
+  box-shadow: inset 0 0 0 1px var(--bond-color-primary-strong);
+}
+
+.bond-form__group :autofill:focus {
+  box-shadow: inset 0 0 0 1px var(--bond-color-primary-strong), var(--bond-focus-ring);
+}
+
+// Text areas grow with their content (form-fields-automatically-fit-contents,
+// progressive: elsewhere they keep their rows and scroll).
+.bond-form textarea {
+  field-sizing: content;
+  width: 100%;
+  min-block-size: calc(3lh + 1rem);
+  max-block-size: calc(12lh + 1rem);
+}
+
+.bond-form__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--bond-space-2);
+}

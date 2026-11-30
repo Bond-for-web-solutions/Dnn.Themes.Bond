@@ -1,0 +1,11 @@
+// Language links (DNN's language skin object).
+.bond-language {
+  display: flex;
+  align-items: center;
+  font-size: var(--bond-font-size-sm);
+}
+
+.bond-language .bond-language__links {
+  display: flex;
+  gap: var(--bond-space-2);
+}

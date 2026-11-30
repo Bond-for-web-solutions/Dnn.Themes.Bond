@@ -1,0 +1,11 @@
+{
+  "$schema": "../../../build/schema/component.schema.json",
+  "title": "Footer base",
+  "description": "Footer shell, FooterPane spacing, bottom bar and footer menu styles shared by all footer variants.",
+  "styles": [
+    "_footer.scss"
+  ],
+  "menus": [
+    "footer"
+  ]
+}

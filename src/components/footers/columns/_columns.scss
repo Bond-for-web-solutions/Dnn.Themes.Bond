@@ -1,0 +1,54 @@
+// Footer "columns": brand + page links, auto-fitting columns (no breakpoints needed).
+.bond-footer__main {
+  padding: var(--bond-space-5) 0;
+}
+
+.bond-footer__columns {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(16rem, 100%), 1fr));
+  gap: var(--bond-space-5);
+}
+
+.bond-footer__column {
+  display: flex;
+  flex-direction: column;
+  gap: var(--bond-space-2);
+  align-items: flex-start;
+}
+
+.bond-footer__column--brand {
+  gap: var(--bond-space-3);
+}
+
+.bond-footer__brand-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+}
+
+.bond-footer__logo {
+  width: auto;
+  max-height: var(--bond-logo-height);
+}
+
+.bond-footer__tagline {
+  max-width: 32ch;
+  text-wrap: pretty;
+  margin: 0;
+  color: var(--bond-footer-muted);
+}
+
+.bond-footer__tagline:empty {
+  display: none;
+}
+
+// A real heading (h2) for the page links, sized like body text.
+.bond-footer__heading {
+  margin: 0;
+  font-family: var(--bond-font-body);
+  font-size: var(--bond-font-size-base);
+  font-weight: var(--bond-font-weight-heading);
+  line-height: var(--bond-line-height);
+  letter-spacing: normal;
+  color: var(--bond-footer-link);
+}

@@ -1,0 +1,19 @@
+{
+  "$schema": "../../../build/schema/component.schema.json",
+  "title": "Columns footer",
+  "description": "Logo + tagline, page links, bottom bar with copyright, privacy, terms and login.",
+  "slot": {
+    "name": "footer",
+    "folder": "footers",
+    "variant": "columns"
+  },
+  "styles": [
+    "_columns.scss"
+  ],
+  "requires": [
+    "footers/base"
+  ],
+  "menus": [
+    "footer"
+  ]
+}

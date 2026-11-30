@@ -1,0 +1,13 @@
+{
+  "$schema": "../../../build/schema/component.schema.json",
+  "title": "Simple footer",
+  "description": "One bar with copyright, privacy, terms and login.",
+  "slot": {
+    "name": "footer",
+    "folder": "footers",
+    "variant": "simple"
+  },
+  "requires": [
+    "footers/base"
+  ]
+}

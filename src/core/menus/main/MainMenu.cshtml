@@ -1,0 +1,52 @@
+@using DotNetNuke.Web.DDRMenu;
+@using DotNetNuke.Entities.Portals;
+@using DotNetNuke.Services.Localization;
+@inherits DotNetNuke.Web.Razor.DotNetNukeWebPage<dynamic>
+@*
+  Bond Theme - desktop main menu (DDRMenu). Disclosure pattern: every parent
+  keeps its own link and gets a separate toggle button (aria-expanded), so the
+  parent page stays reachable. Without JavaScript submenus open on hover and
+  keyboard focus (CSS :focus-within). Razor encodes everything written with @.
+  Markup contract: tests/fixtures/menus/main.html mirrors this output.
+*@
+@{
+    var root = Model.Source.root;
+    string resx = PortalSettings.Current.ActiveTab.SkinPath + "App_LocalResources/Bond.resx";
+    string submenuFormat = Localization.GetString("Nav.SubmenuFor", resx);
+    if (string.IsNullOrEmpty(submenuFormat) || !submenuFormat.Contains("{0}")) { submenuFormat = "Submenu {0}"; }
+}
+@helper RenderNodes(dynamic nodes, int level, string submenuFormat) {
+    <ul class="bond-menu__list bond-menu__list--level-@level">
+        @foreach (var node in nodes)
+        {
+            bool hasChildren = node.HasChildren();
+            bool isCurrent = (bool)node.Selected;
+            bool inPath = (bool)node.Breadcrumb;
+            string target = (string)node.Target;
+            string targetAttr = string.IsNullOrEmpty(target) ? null : target;
+            string relAttr = target == "_blank" ? "noopener" : null;
+            string panelId = "bond-main-sub-" + node.TabId;
+            string itemClass = "bond-menu__item" + (hasChildren ? " bond-menu__item--parent" : "") + (inPath ? " bond-menu__item--active" : "");
+            <li class="@itemClass">
+                @if ((bool)node.Enabled)
+                {
+                    <a class="bond-menu__link" href="@node.Url" target="@targetAttr" rel="@relAttr" aria-current="@(isCurrent ? "page" : null)">@node.Text</a>
+                }
+                else
+                {
+                    <span class="bond-menu__link bond-menu__link--disabled">@node.Text</span>
+                }
+                @if (hasChildren)
+                {
+                    <button type="button" class="bond-menu__toggle" aria-expanded="false" aria-controls="@panelId" data-bond-menu-toggle><span class="visually-hidden">@string.Format(submenuFormat, (string)node.Text)</span></button>
+                    <div class="bond-menu__panel" id="@panelId">
+                        @RenderNodes(node.Children, level + 1, submenuFormat)
+                    </div>
+                }
+            </li>
+        }
+    </ul>
+}
+<div class="bond-menu bond-menu--main" data-bond-menu>
+    @RenderNodes(root.Children, 1, submenuFormat)
+</div>

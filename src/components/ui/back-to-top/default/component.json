@@ -1,0 +1,16 @@
+{
+  "$schema": "../../../../build/schema/component.schema.json",
+  "title": "Back to top",
+  "description": "Link to the top of the page, shown after scrolling one screen.",
+  "slot": {
+    "name": "back-to-top",
+    "folder": "ui/back-to-top",
+    "variant": "default"
+  },
+  "styles": [
+    "_back-to-top.scss"
+  ],
+  "scripts": [
+    "back-to-top.js"
+  ]
+}

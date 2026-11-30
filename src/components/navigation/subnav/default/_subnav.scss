@@ -1,0 +1,56 @@
+// Section navigation (sidebar layout, core/menus/sub).
+.bond-subnav {
+  display: flex;
+  flex-direction: column;
+  gap: var(--bond-space-2);
+  padding: var(--bond-space-3);
+  background: var(--bond-color-surface);
+  border-radius: var(--bond-radius-md);
+}
+
+// A real heading (h2) that names the navigation, sized like body text.
+.bond-subnav__title {
+  margin: 0;
+  font-family: var(--bond-font-body);
+  font-size: var(--bond-font-size-base);
+  font-weight: var(--bond-font-weight-heading);
+  line-height: var(--bond-line-height);
+  letter-spacing: normal;
+}
+
+.bond-subnav__list {
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.bond-subnav__list .bond-subnav__list {
+  padding: 0 0 0 var(--bond-space-3);
+}
+
+.bond-subnav__link {
+  display: block;
+  padding: var(--bond-space-2) var(--bond-space-2);
+  color: var(--bond-color-text);
+  text-decoration: none;
+  border-radius: var(--bond-radius-sm);
+}
+
+.bond-subnav__link:hover {
+  color: var(--bond-color-link-hover);
+  text-decoration: underline;
+}
+
+// Current page: weight as well as colour (not colour alone).
+.bond-subnav__link[aria-current="page"] {
+  font-weight: var(--bond-font-weight-heading);
+  color: var(--bond-color-on-primary);
+  background: var(--bond-color-primary);
+}
+
+// Forced colours drop the background: underline marks the current page.
+@media (forced-colors: active) {
+  .bond-subnav__link[aria-current="page"] {
+    text-decoration: underline;
+  }
+}

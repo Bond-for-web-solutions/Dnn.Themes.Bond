@@ -1,0 +1,145 @@
+// ==========================================================================
+// Bridge: --bond-* tokens -> Bootstrap's CSS variables.
+//
+// THE ONLY FILE that may select Bootstrap classes (.btn-primary, .accordion,
+// ...), and only to set Bootstrap's own --bs-* variables. That is how 2sxc
+// apps, forms and buttons follow a client's brand without recompiling Sass.
+// Stylelint enforces this (bond/no-bootstrap-restyle).
+// ==========================================================================
+// Subtle backgrounds/borders (alerts, badges, list groups). The text colour
+// starts from a colour that reads as text: for primary the strong shade
+// (koraal mixed with antraciet would still fail 4.5:1).
+// Mixed in oklab: perceptually even tints that stay in gamut.
+@mixin bond-subtle($name, $text-source: var(--bond-color-#{$name})) {
+  --bs-#{$name}-bg-subtle: color-mix(in oklab, var(--bond-color-#{$name}) 12%, var(--bond-color-bg));
+  --bs-#{$name}-border-subtle: color-mix(in oklab, var(--bond-color-#{$name}) 35%, var(--bond-color-bg));
+  --bs-#{$name}-text-emphasis: color-mix(in oklab, #{$text-source} 70%, var(--bond-color-text));
+}
+
+:root,
+[data-bs-theme] {
+  --bs-primary: var(--bond-color-primary);
+  --bs-primary-rgb: var(--bond-color-primary-rgb);
+  --bs-secondary: var(--bond-color-secondary);
+  --bs-secondary-rgb: var(--bond-color-secondary-rgb);
+  --bs-success: var(--bond-color-success);
+  --bs-warning: var(--bond-color-warning);
+  --bs-danger: var(--bond-color-danger);
+  --bs-info: var(--bond-color-info);
+  @include bond-subtle(primary, var(--bond-color-primary-strong));
+  @include bond-subtle(secondary);
+  @include bond-subtle(success);
+  @include bond-subtle(warning);
+  @include bond-subtle(danger);
+  @include bond-subtle(info);
+
+  --bs-body-bg: var(--bond-color-bg);
+  --bs-body-bg-rgb: var(--bond-color-bg-rgb);
+  --bs-body-color: var(--bond-color-text);
+  --bs-body-color-rgb: var(--bond-color-text-rgb);
+  --bs-emphasis-color: var(--bond-color-text);
+  --bs-secondary-color: var(--bond-color-text-muted);
+  --bs-tertiary-bg: var(--bond-color-surface);
+  --bs-secondary-bg: var(--bond-color-surface);
+  --bs-heading-color: var(--bond-color-heading);
+  --bs-body-font-family: var(--bond-font-body);
+  --bs-body-font-size: var(--bond-font-size-base);
+  --bs-body-font-weight: var(--bond-font-weight-body);
+  --bs-body-line-height: var(--bond-line-height);
+  --bs-font-monospace: var(--bond-font-mono);
+  --bs-code-color: var(--bond-color-primary-strong);
+  --bs-link-color: var(--bond-color-link);
+  --bs-link-color-rgb: var(--bond-color-link-rgb);
+  --bs-link-hover-color: var(--bond-color-link-hover);
+  --bs-link-hover-color-rgb: var(--bond-color-link-rgb);
+  --bs-border-color: var(--bond-color-border);
+  --bs-border-radius: var(--bond-radius-md);
+  --bs-border-radius-sm: var(--bond-radius-sm);
+  --bs-border-radius-lg: var(--bond-radius-lg);
+  --bs-border-radius-pill: var(--bond-radius-pill);
+  --bs-box-shadow: var(--bond-shadow-md);
+  --bs-box-shadow-sm: var(--bond-shadow-sm);
+  --bs-box-shadow-lg: var(--bond-shadow-lg);
+  --bs-focus-ring-color: rgba(var(--bond-color-primary-rgb), .45);
+}
+
+@mixin bond-button($name) {
+  --bs-btn-color: var(--bond-color-on-#{$name});
+  --bs-btn-bg: var(--bond-color-#{$name});
+  --bs-btn-border-color: var(--bond-color-#{$name});
+  --bs-btn-hover-color: var(--bond-color-on-#{$name});
+  --bs-btn-hover-bg: var(--bond-color-#{$name}-hover);
+  --bs-btn-hover-border-color: var(--bond-color-#{$name}-hover);
+  --bs-btn-focus-shadow-rgb: var(--bond-color-#{$name}-rgb);
+  --bs-btn-active-color: var(--bond-color-on-#{$name});
+  --bs-btn-active-bg: var(--bond-color-#{$name}-hover);
+  --bs-btn-active-border-color: var(--bond-color-#{$name}-hover);
+  --bs-btn-disabled-color: var(--bond-color-on-#{$name});
+  --bs-btn-disabled-bg: var(--bond-color-#{$name});
+  --bs-btn-disabled-border-color: var(--bond-color-#{$name});
+}
+
+@mixin bond-button-outline($name) {
+  --bs-btn-color: var(--bond-color-text);
+  --bs-btn-border-color: var(--bond-color-#{$name});
+  --bs-btn-hover-color: var(--bond-color-on-#{$name});
+  --bs-btn-hover-bg: var(--bond-color-#{$name});
+  --bs-btn-hover-border-color: var(--bond-color-#{$name});
+  --bs-btn-focus-shadow-rgb: var(--bond-color-#{$name}-rgb);
+  --bs-btn-active-color: var(--bond-color-on-#{$name});
+  --bs-btn-active-bg: var(--bond-color-#{$name});
+  --bs-btn-active-border-color: var(--bond-color-#{$name});
+  --bs-btn-disabled-color: var(--bond-color-text-muted);
+  --bs-btn-disabled-border-color: var(--bond-color-#{$name});
+}
+
+.btn {
+  --bs-btn-border-radius: var(--bond-radius-button);
+  --bs-btn-font-family: var(--bond-font-body);
+  --bs-btn-font-weight: var(--bond-font-weight-medium);
+  --bs-btn-border-width: var(--bond-border-width);
+  --bs-btn-padding-x: 1.5rem;
+}
+
+.btn-primary {
+  @include bond-button(primary);
+}
+
+.btn-secondary {
+  @include bond-button(secondary);
+}
+
+.btn-outline-primary {
+  @include bond-button-outline(primary);
+}
+
+.btn-outline-secondary {
+  @include bond-button-outline(secondary);
+}
+
+.btn-link {
+  --bs-btn-font-weight: var(--bond-font-weight-medium);
+  --bs-btn-color: var(--bond-color-link);
+  --bs-btn-hover-color: var(--bond-color-link-hover);
+  --bs-btn-active-color: var(--bond-color-link-hover);
+}
+
+.accordion {
+  --bs-accordion-btn-focus-box-shadow: var(--bond-focus-ring);
+  --bs-accordion-active-color: var(--bond-color-heading);
+}
+
+.container,
+.container-fluid,
+.container-xxl {
+  --bs-gutter-x: var(--bond-gutter);
+}
+
+// Top container step follows the token, so a client can narrow or widen the
+// content column without Sass. Lower steps keep the compiled values.
+@include media-breakpoint-up(xxl) {
+  .container,
+  .container-xxl {
+    max-width: var(--bond-container-max);
+  }
+}

@@ -1,29 +1,40 @@
 ---
 name: performance-optimization
-description: Review and improve theme asset size, request count, bundling, minification, compression (IIS Brotli/gzip), caching and font/image loading for DNN themes. Use when a size budget (BOND371) fails, when adding fonts/images/JS, when asked about page speed or Core Web Vitals, or when configuring IIS compression for a DNN site.
+description: Keep the Bond Theme fast - size budgets (BOND371), Bootstrap subset and utilities cost, one stylesheet + one deferred script, fonts, hero/LCP images, CLS, interaction latency, IIS compression and caching, and how to separate theme cost from DNN/module cost in Lighthouse. Use when a budget fails, when adding fonts/images/JS or Bootstrap parts, when CWV tests fail, or when asked about page speed or Lighthouse scores of a site.
 ---
 
-# Performance optimisation
+# Performance
 
-Reference and measured baseline: `docs/performance.md`.
+Docs: `docs/quality.md#performance-and-core-web-vitals`.
 
-## Procedure
+## Budgets (`bond.config.json`)
 
-1. Measure from the build report, not guesses:
-   ```bash
-   pnpm build <id>
-   node -e "for (const o of require('./publish/<id>/reports/build-manifest.json').outputs) if (o.brotli) console.log(o.path, o.bytes, o.gzip, o.brotli)"
-   ```
-2. Check against `theme.json` budgets. Raise a budget only with a justification in review.
-3. Typical wins, in order: drop unused component imports from `styles/skin.css`; move layout-only CSS/JS
-   into layout bundles; avoid new JS (DNN pages are server-rendered); self-host and subset fonts
-   (WOFF2 from the vendor; respect the licence); size images and give them width/height (CLS).
-4. Keep the distinctions straight: minification happens in the build (Lightning CSS/esbuild);
-   **compression is IIS's job** (IIS Compression module, `iisbrotli`). Don't ship precompressed `.br/.gz`
-   files (see `docs/performance.md#http-compression-on-iis-dnn`). Caching = IIS `clientCache` + DNN `?cdv=`.
-5. Don't trade maintainability for a few bytes (no hand-minified CSS, no hashed file names).
+skin.css ≤ 32 KB brotli (≈24 today: Bootstrap subset + core + components),
+theme.js ≤ 4.8 KB (raised from 4.5 KB in 2026-11 for form error announcements,
+the swipe drawer, consent withdrawal and the back-to-top fallback), head.js ≤
+0.45 KB, splash.css ≤ 1.6 KB. Raising a budget
+needs a reason in the PR.
 
-## Validate
+## Levers
 
-`pnpm build:all` (budgets enforced) and `pnpm test:visual` (no visual regressions). For real metrics,
-run Lighthouse against a **local** DNN site after `bond deploy`; report numbers only if actually measured.
+- Bootstrap parts: `src/core/styles/_bootstrap.scss` (remove what no site needs;
+  utilities are the largest part — 2sxc apps rely on them, measure first).
+- No JS for things CSS can do; scripts progressive and deferred; Bootstrap JS
+  only via `"bootstrapJs": true`.
+- Fonts: system stack by default; clients self-host woff2, `font-display: swap`,
+  max 2 weights; preload only the LCP font.
+- LCP: hero as `<img>` with width/height + `fetchpriority="high"`, never a CSS
+  background; no lazy-loading above the fold. CLS: dimensions on all media,
+  no late-injected banners above content (consent is fixed/overlay).
+- Interactions: passive scroll listeners + rAF (see header.js), no layout
+  thrash in handlers.
+
+## Measuring
+
+- `pnpm test:browser --project quality` (Chromium, 4× CPU, 1.6 Mbps, 150 ms,
+  compressed): LCP ≤ 2.5 s, CLS ≤ 0.1, TBT ≤ 200 ms, interaction ≤ 200 ms.
+- Real site: Lighthouse in Chrome DevTools (incognito, mobile) / PageSpeed
+  Insights. Attribute by URL: `/Skins/Bond.Theme/` = theme; `/Resources/`,
+  `ScriptResource.axd`, `/DesktopModules/` = DNN/modules.
+- Server: IIS static + dynamic compression (Brotli/gzip), long client cache
+  for `/Portals` (DNN's `?cdv=` busts it on upgrade).

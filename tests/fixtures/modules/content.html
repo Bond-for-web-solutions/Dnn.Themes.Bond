@@ -1,0 +1,51 @@
+<h2>What we do</h2>
+<p class="lead">Content as editors create it in DNN's HTML module or a 2sxc content app: Bootstrap classes, headings, links and lists.</p>
+<p>Our team builds and maintains websites on DNN. Read more about <a href="/services/hosting">hosting and maintenance</a> or <a href="/contact">get in touch</a>. Every text here uses the theme's typography tokens; the colours come from <code>--bond-*</code> tokens, so a client brand changes them without a rebuild.</p>
+<ul>
+  <li>Accessible by default (WCAG 2.2 AA)</li>
+  <li>Fast: one stylesheet, a few kilobytes of JavaScript</li>
+  <li>Upgradeable: client changes live in <code>custom/</code></li>
+</ul>
+<div class="row g-4 my-4">
+  <div class="col-12 col-md-6 col-lg-4">
+    <div class="card bond-card bond-card--link"><div class="card-body"><h3 class="card-title h5">Websites</h3><p class="card-text">Design, build and launch on DNN 10.</p><a class="stretched-link" href="/services/websites">Websites</a></div></div>
+  </div>
+  <div class="col-12 col-md-6 col-lg-4">
+    <div class="card bond-card bond-card--link"><div class="card-body"><h3 class="card-title h5">Hosting</h3><p class="card-text">Managed DNN hosting with monitoring.</p><a class="stretched-link" href="/services/hosting">Hosting</a></div></div>
+  </div>
+  <div class="col-12 col-md-6 col-lg-4">
+    <div class="card bond-card bond-card--link"><div class="card-body"><h3 class="card-title h5">Support</h3><p class="card-text">Updates, security and help.</p><a class="stretched-link" href="/services/support">Support</a></div></div>
+  </div>
+</div>
+<div class="alert alert-primary" role="status">Bootstrap alerts follow the brand colour through the bridge.</div>
+<div class="bond-notice bond-notice--success" role="status"><div class="bond-notice__body">A Bond notice that can be dismissed.</div><button type="button" class="bond-notice__dismiss" data-bond-dismiss aria-label="Dismiss notice">&times;</button></div>
+<h2>Contact form</h2>
+<div class="bond-form">
+  <div class="bond-form__group">
+    <label class="form-label bond-form__required" for="fx-name">Name</label>
+    <input class="form-control" id="fx-name" name="name" type="text" autocomplete="name" required>
+  </div>
+  <div class="bond-form__group">
+    <label class="form-label" for="fx-email">Email</label>
+    <input class="form-control" id="fx-email" name="email" type="email" autocomplete="email" aria-describedby="fx-email-hint">
+    <span class="bond-form__hint" id="fx-email-hint">We only use it to answer you.</span>
+  </div>
+  <div class="bond-form__group">
+    <label class="form-label" for="fx-message">Message</label>
+    <textarea class="form-control" id="fx-message" name="message" rows="4"></textarea>
+  </div>
+  <div class="form-check">
+    <input class="form-check-input" type="checkbox" id="fx-consent">
+    <label class="form-check-label" for="fx-consent">I agree to the privacy statement</label>
+  </div>
+  <div class="bond-form__actions">
+    <button type="button" class="btn btn-primary">Send</button>
+    <button type="button" class="btn btn-outline-secondary">Cancel</button>
+  </div>
+</div>
+<div class="accordion my-4" id="fx-faq">
+  <div class="accordion-item">
+    <h3 class="accordion-header"><button class="accordion-button" type="button" aria-expanded="true" aria-controls="fx-faq-1">Can we change colours without a developer?</button></h3>
+    <div id="fx-faq-1" class="accordion-collapse collapse show"><div class="accordion-body">Yes: tokens in custom/styles/custom.css.</div></div>
+  </div>
+</div>

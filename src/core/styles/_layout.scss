@@ -1,0 +1,114 @@
+// ==========================================================================
+// Page structure: main landmark, panes, module containers, layouts.
+// Mobile first; no fixed heights; every gap is a token.
+// ==========================================================================
+
+// Sticky footer without fixed heights: the form DNN wraps the page in is a
+// flex column, main grows.
+.bond-theme .bond-main {
+  flex: 1 0 auto;
+}
+
+.bond-main {
+  display: block;
+  min-height: 50vh;
+}
+
+// Panes: never set width here - the module container decides.
+.bond-pane {
+  display: flow-root;
+}
+
+// Module containers (core/containers/*.ascx)
+.bond-module {
+  padding: var(--bond-module-space) 0;
+}
+
+.bond-module--fluid {
+  padding: 0;
+}
+
+// Plain modules sit in the editor's flow: their space below must keep
+// collapsing with the module content's own last margin (a <p>, a list), which
+// padding or a pane gap would add on top. The one module-level margin.
+.bond-module--plain {
+  padding: 0;
+  /* stylelint-disable-next-line declaration-property-value-allowed-list -- collapses with module content margins; a gap or padding would change every Plain module on client sites */
+  margin: 0 0 var(--bond-module-space);
+}
+
+// Title container: title and module content stacked with a gap.
+.bond-module__body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--bond-space-4);
+}
+
+.bond-module__title {
+  margin: 0;
+}
+
+// Heading container: the h1 and the module content stacked with a gap.
+.bond-module--heading {
+  display: flex;
+  flex-direction: column;
+  gap: var(--bond-space-4);
+}
+
+.bond-module__heading {
+  margin: 0;
+  font-size: var(--bond-h2-size);
+  text-align: center;
+}
+
+// Sidebar layout: stacked on small screens, sidebar + content from lg.
+.bond-sidebar-layout {
+  display: grid;
+  gap: var(--bond-space-5);
+  @include bond-container-padding(var(--bond-module-space));
+}
+
+@include media-breakpoint-up(lg) {
+  .bond-sidebar-layout {
+    grid-template-columns: minmax(12rem, var(--bond-sidebar-width)) minmax(0, 1fr);
+  }
+}
+
+.bond-sidebar-layout__aside {
+  display: flex;
+  flex-direction: column;
+  gap: var(--bond-space-4);
+}
+
+// Auth layout: centred card, full viewport height.
+.bond-auth-layout {
+  display: grid;
+  place-items: center;
+  min-height: 100vh;
+  min-height: 100dvh;
+  padding: var(--bond-space-4) var(--bond-space-3);
+  background: var(--bond-color-surface);
+}
+
+.bond-auth-layout__card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--bond-space-4);
+  width: 100%;
+  max-width: 30rem;
+  padding: clamp(1.5rem, 1rem + 3vw, 2.5rem);
+  background: var(--bond-card-bg);
+  border: var(--bond-border-width) solid var(--bond-card-border);
+  border-radius: var(--bond-radius-card);
+  box-shadow: var(--bond-shadow-card);
+}
+
+.bond-auth-layout__brand {
+  display: flex;
+  justify-content: center;
+}
+
+.bond-auth-layout__logo {
+  max-height: var(--bond-logo-height);
+  width: auto;
+}

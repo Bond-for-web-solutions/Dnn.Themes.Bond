@@ -1,0 +1,15 @@
+{
+  "$schema": "../../../build/schema/component.schema.json",
+  "title": "Menu behaviour",
+  "description": "Styles and disclosure behaviour for the DDRMenu templates core/menus/main and core/menus/mobile.",
+  "styles": [
+    "_menu.scss"
+  ],
+  "scripts": [
+    "menu.js"
+  ],
+  "menus": [
+    "main",
+    "mobile"
+  ]
+}

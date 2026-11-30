@@ -1,95 +1,50 @@
-# DNN themes monorepo
+# Bond Theme
 
-Independently deployable **DNN Platform 10** themes built on one shared design
-system. Each theme compiles into its own self-contained DNN install package;
-shared code is bundled in at build time, so no site ever depends on another
-theme's files.
+The DNN 10 theme framework of Bond for Web Solutions: **one** installable,
+upgradeable package that every client site starts from, plus an
+upgrade-safe **custom layer** on each site for that client's brand,
+components and layouts.
 
-| Theme | Package | Layouts | Status |
-| --- | --- | --- | --- |
-| [`themes/bond`](themes/bond) | `DNN.Themes.Bond` 1.1.0 | `default`, `splash` + `None` container | migrated from the legacy Bond repo ([assessment](docs/migration/bond-legacy-assessment.md)) |
-| [`themes/dzp`](themes/dzp) | `DNN.Themes.DZP` 1.0.0 | `default`, `dashboard` + `None`, `Title` containers | scaffold, **not** the production `Dnn.Skin.DZP` |
-
-## Quick start
-
-Requirements: Node.js 24 (see `.node-version`) and pnpm 12.14.0, the version
-in `package.json`. No Visual Studio or MSBuild needed.
-
-Run the setup script once per machine. It installs that Node and pnpm, keeping a
-Node you already have if it is ≥ 22.12, and needs no admin/sudo:
-
-| OS | Command |
-| --- | --- |
-| Windows | `scripts\setup.cmd` |
-| macOS / Linux | `sh scripts/setup.sh` |
-
-It uses fnm/nvm when installed, otherwise the official nodejs.org build
-(SHA-256 checked) in `%LOCALAPPDATA%\Programs\node` or `~/.local/node`. Pass
-`-Force` / `--force` to reinstall Node. Then open a new terminal and:
+- Bond huisstijl 2027 out of the box (papier, koraal, antraciet, Museo Sans,
+  pill buttons, label/highlight/facet elements).
+- Bootstrap 5.3 (2sxc/Koi `bs5`) driven by `--bond-*` design tokens: rebrand a
+  client site without rebuilding anything; light and dark mode.
+- Component variants by configuration: headers (classic, centered, minimal),
+  footers (columns, simple), breadcrumb, section navigation, search, language,
+  off-canvas menu, back to top, cookie consent.
+- Layouts: default, fullwidth, sidebar, landing, auth, splash, blank.
+  Containers: Standard, Title, Heading, Fluid, Plain, Card, None.
+- Built in: Bond splash screen, styled DNN login/registration, accessibility
+  (WCAG 2.2 AA), SEO (semantic markup, breadcrumb schema, Open Graph, JSON-LD),
+  performance budgets.
+- Guard rails: the build refuses anything that breaks DNN (code blocks,
+  misplaced panes, unknown skin-object properties…) or the upgrade promise.
 
 ```bash
-# manual alternative to the setup script, with Node already installed:
-# npm install -g pnpm@12.14.0 --allow-scripts=pnpm
+scripts\setup.cmd                 # once: Node 24 + pnpm (macOS/Linux: sh scripts/setup.sh)
 pnpm install --frozen-lockfile
-pnpm build bond                            # -> publish/bond/packages/DNN.Themes.Bond_01.01.00_Install.zip
+pnpm build                        # -> publish/packages/Bond.Theme_<ver>_Install.zip
+pnpm test && pnpm test:browser
 ```
 
-Install the ZIP in DNN: *Settings → Extensions → Install Extension*. Then
-choose **DNN.Themes.Bond – default** as the site theme, or pick a layout per page under
-*Page Settings → Appearance*.
+Install the ZIP in DNN (Settings > Extensions), then copy
+`Portals/_default/Skins/Bond.Theme/custom.sample` to `custom` and make it the
+client's site.
 
-`--allow-scripts=pnpm` is needed because pnpm 12 is a native program that its own
-install script sets up, and recent npm versions skip install scripts by default.
-On Windows, use the **Command Prompt** terminal, or allow local scripts in PowerShell
-(`Set-ExecutionPolicy -Scope CurrentUser RemoteSigned`): the default *Restricted*
-policy blocks `pnpm.ps1`. Without a global install, `corepack pnpm …` also works on Node 22/24.
+`src/` holds everything that goes into the package; `build/` is the bond CLI,
+`tests/` the test suites, `docs/` the documentation.
 
-In VS Code, **Ctrl+Shift+B** shows VS Code's list of commands (build, watch, validate, deploy, clean, check,
-lint, tests…); pick one, then pick the theme from a second list. Every task
-in `.vscode/tasks.json` calls the same CLI as the terminal and CI.
-
-## Commands
-
-| | |
+| Read | For |
 | --- | --- |
-| **Ctrl+Shift+B** in VS Code, or `pnpm menu` in a terminal | pick any command below and a theme from lists, no typing |
-| `pnpm build <theme>` / `pnpm build:all` | production build, validate, package, verify (no theme → pick from `themes/`) |
-| `node packages/build/bin/bond.mjs build bond --mode development` | readable CSS/JS + source maps, no ZIP |
-| `pnpm dev <theme>` | watch a theme and its shared packages |
-| `pnpm validate` | re-verify `publish/` (files, ZIPs, checksums) |
-| `pnpm deploy:local <theme>` | copy to a **local** DNN site set in `.env.json` |
-| `pnpm check` · `pnpm lint` · `pnpm test` · `pnpm test:visual` | architecture · Stylelint/ESLint · integration · Playwright |
-| `pnpm bond affected --base origin/main` | which themes a change affects |
-| `pnpm bond create-theme <id> --prefix <p>` | scaffold a new theme |
+| [docs/getting-started.md](docs/getting-started.md) | Machine setup; a new client site step by step |
+| [docs/customization.md](docs/customization.md) | The custom layer, slots, client headers/footers/layouts |
+| [docs/configuration.md](docs/configuration.md) · [docs/design-tokens.md](docs/design-tokens.md) | Options and tokens |
+| [docs/components.md](docs/components.md) | Component library; creating and removing components |
+| [docs/authentication.md](docs/authentication.md) | Login, registration, splash |
+| [docs/architecture.md](docs/architecture.md) | Structure and decisions (ADRs) |
+| [docs/build-system.md](docs/build-system.md) | Commands, pipeline, every `BOND` error code |
+| [docs/upgrading.md](docs/upgrading.md) | Releasing the core without breaking client sites |
+| [docs/css-architecture.md](docs/css-architecture.md) · [docs/dnn-integration.md](docs/dnn-integration.md) | CSS rules; DNN facts behind the rules |
+| [docs/quality.md](docs/quality.md) · [docs/testing.md](docs/testing.md) | Accessibility, SEO, performance, security; tests; troubleshooting |
 
-## Repository
-
-```text
-packages/tokens       design tokens + breakpoints          packages/components  button, field, card, alert, auth-card
-packages/foundation   opt-in base, layout, utilities       packages/dnn         shared DNN skin files, onDnnReady()
-packages/splash       shared splash.ascx + splash.css ("under construction" layout, same in every theme)
-packages/build        bond CLI, validation, packaging, Stylelint rule, theme template
-themes/<id>/          skin/ containers/ styles/ scripts/ assets/ package/ releases/ tests/ theme.json
-tests/                integration (node:test) · visual + isolation (Playwright) · e2e on real DNN (opt-in)
-publish/              generated: <theme>/{theme, packages, reports}  (git-ignored)
-```
-
-## Documentation
-
-[Architecture & decisions](docs/architecture.md) ·
-[Monorepo](docs/monorepo.md) ·
-[CSS architecture](docs/css-architecture.md) ·
-[Components](docs/component-guidelines.md) ·
-[Build system](docs/build-system.md) ·
-[DNN integration](docs/dnn-integration.md) ·
-[Performance](docs/performance.md) ·
-[Security](docs/security.md) ·
-[Testing](docs/testing.md) ·
-[Deployment & rollback](docs/deployment.md) ·
-[Adding a theme](docs/adding-new-theme.md) ·
-[Validation results](docs/validation-results.md)
-
-## License
-
-MIT - see [LICENSE](LICENSE). Each theme ships its own `package/License.txt`.
-The MuseoSans fonts are third-party; check their licence before redistributing.
+Licence: MIT.

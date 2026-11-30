@@ -1,0 +1,22 @@
+{
+  "$schema": "../../../../build/schema/component.schema.json",
+  "title": "Off-canvas navigation",
+  "description": "Native modal <dialog> with the mobile menu and account links: opened by [data-bond-offcanvas-open] (commandfor/command=\"show-modal\", works without JS), a swipeable scroll-snap drawer with JS.",
+  "slot": {
+    "name": "offcanvas",
+    "folder": "navigation/offcanvas",
+    "variant": "default"
+  },
+  "styles": [
+    "_offcanvas.scss"
+  ],
+  "scripts": [
+    "offcanvas.js"
+  ],
+  "requires": [
+    "navigation/menu"
+  ],
+  "menus": [
+    "mobile"
+  ]
+}

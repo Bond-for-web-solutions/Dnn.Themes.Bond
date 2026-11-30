@@ -1,0 +1,108 @@
+// ==========================================================================
+// Element defaults on top of Bootstrap's reboot. THE ONLY Bond file with
+// element selectors (Stylelint bond/selector-scope); each one is listed in
+// bond.config.json "globalSelectors" and audited in the compiled CSS.
+// DNN's default.css loads first (priority 5) with its own element reset;
+// skin.css (15) wins at equal specificity, so plain element selectors suffice.
+// ==========================================================================
+// The page's colour scheme lives on the root, so the canvas, viewport
+// scrollbars and form controls follow it. The huisstijl is light; "colorMode"
+// "dark" puts data-bs-theme on <body> (bond:Theme) and "auto" on <html>
+// (color-mode.js; Bootstrap then sets color-scheme itself). bond:Theme also
+// writes <meta name="color-scheme"> so the first paint matches.
+// Never set a font-size on the root: OS/browser text scaling must reach rem.
+:root {
+  color-scheme: light;
+}
+
+:root[data-bs-theme="dark"],
+:root:has(> body[data-bs-theme="dark"]) {
+  color-scheme: dark;
+}
+
+// scroll-padding: anchors and focused elements stop below the sticky header
+// (WCAG 2.4.11); header.js keeps --bond-header-block-size up to date.
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  scroll-padding-block-start: var(--bond-header-block-size, 0px);
+}
+
+body {
+  margin: 0;
+  // Native checkboxes, radios and progress bars (DNN forms) in the brand.
+  // Set on body, where the dark tokens apply: an inherited colour resolves once.
+  accent-color: var(--bond-color-primary-strong);
+  font-family: var(--bond-font-body);
+  font-size: var(--bond-font-size-base);
+  font-weight: var(--bond-font-weight-body);
+  line-height: var(--bond-line-height);
+  color: var(--bond-color-text);
+  background-color: var(--bond-color-bg);
+  overflow-wrap: break-word;
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  font-family: var(--bond-font-heading);
+  font-weight: var(--bond-font-weight-heading);
+  line-height: var(--bond-line-height-heading);
+  color: var(--bond-color-heading);
+  letter-spacing: var(--bond-letter-spacing-heading);
+  text-wrap: balance;
+}
+
+h1 {
+  font-size: var(--bond-h1-size);
+}
+
+h2 {
+  font-size: var(--bond-h2-size);
+}
+
+h3 {
+  font-size: var(--bond-h3-size);
+}
+
+h4 {
+  font-size: var(--bond-h4-size);
+}
+
+// Running text: no orphaned last words (ignored where unsupported).
+p,
+li,
+blockquote {
+  text-wrap: pretty;
+}
+
+a {
+  color: var(--bond-color-link);
+  text-decoration-color: var(--bond-color-link-underline);
+  text-decoration-thickness: var(--bond-link-underline-width);
+  text-underline-offset: .2em;
+}
+
+a:hover {
+  color: var(--bond-color-link-hover);
+}
+
+img,
+svg,
+video {
+  max-width: 100%;
+  height: auto;
+}
+
+:focus-visible {
+  outline: var(--bond-focus-width) solid var(--bond-focus-color);
+  outline-offset: var(--bond-focus-offset);
+}
+
+::selection {
+  color: var(--bond-color-on-primary);
+  background-color: var(--bond-color-primary);
+}

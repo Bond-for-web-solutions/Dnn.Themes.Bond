@@ -1,0 +1,32 @@
+// Header "centered": utility row, centred logo, centred menu row from lg.
+.bond-header--centered .bond-header__utility {
+  display: none;
+}
+
+@include media-breakpoint-up(lg) {
+  .bond-header--centered .bond-header__utility {
+    display: flex;
+    gap: var(--bond-space-3);
+    align-items: center;
+    justify-content: flex-end;
+    @include bond-container-padding(var(--bond-space-2), 0);
+  }
+
+  .bond-header--centered .bond-header__account {
+    display: flex;
+  }
+
+  .bond-header--centered .bond-header__bar {
+    justify-content: center;
+  }
+
+  .bond-header--centered .bond-header__toggle {
+    display: none;
+  }
+
+  .bond-header--centered .bond-header__nav {
+    display: flex;
+    justify-content: center;
+    @include bond-container-padding(0, var(--bond-space-2));
+  }
+}

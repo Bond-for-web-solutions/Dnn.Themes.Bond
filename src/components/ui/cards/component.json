@@ -1,0 +1,8 @@
+{
+  "$schema": "../../../build/schema/component.schema.json",
+  "title": "Cards",
+  "description": "Bootstrap cards with Bond tokens (.bond-card), used by the Card container.",
+  "styles": [
+    "_cards.scss"
+  ]
+}

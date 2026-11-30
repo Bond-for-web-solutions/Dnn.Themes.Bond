@@ -1,0 +1,11 @@
+{
+  "$schema": "../../../build/schema/component.schema.json",
+  "title": "Header base",
+  "description": "Shell shared by all header variants: sticky positioning, scrolled shadow, logo, menu button.",
+  "styles": [
+    "_header.scss"
+  ],
+  "scripts": [
+    "header.js"
+  ]
+}

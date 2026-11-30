@@ -1,0 +1,13 @@
+{
+  "$schema": "../../../build/schema/component.schema.json",
+  "title": "Site search",
+  "description": "DNN's search box (site search with live results), hidden below md.",
+  "slot": {
+    "name": "search",
+    "folder": "search",
+    "variant": "default"
+  },
+  "styles": [
+    "_search.scss"
+  ]
+}

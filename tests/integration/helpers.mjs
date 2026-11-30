@@ -1,69 +1,100 @@
-// Shared helpers for integration tests. Every test writes ONLY into OS temp
-// folders named bond-test-* (BOND_PUBLISH_ROOT / BOND_EXTRA_THEMES are refused
-// anywhere else), so running the suite never touches publish/ or themes/.
+// Helpers for the integration tests: isolated source copies and publish
+// folders in the OS temp dir, a CLI runner, and a DNN package installer
+// simulator that applies manifest.dnn the way DNN's installers do.
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import crypto from 'node:crypto';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
+import { readZip } from '../../build/lib/zip.mjs';
 
-export const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
-export const cli = path.join(root, 'packages', 'build', 'bin', 'bond.mjs');
+export const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
+export const CLI = path.join(repoRoot, 'build', 'bin', 'bond.mjs');
+const SOURCES = ['src', 'bond.config.json'];
 
-export function tempDir() {
-  return fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'bond-test-')));
+export function tmp(prefix) {
+  return fs.mkdtempSync(path.join(fs.realpathSync(os.tmpdir()), `bond-test-${prefix}-`));
 }
 
-export function run(args, env = {}) {
-  const r = spawnSync(process.execPath, [cli, ...args], { cwd: root, env: { ...process.env, ...env }, encoding: 'utf8' });
-  return { code: r.status, out: `${r.stdout}\n${r.stderr}` };
+/** A copy of the framework sources that a test may modify. */
+export function sourceCopy() {
+  const dir = tmp('src');
+  for (const s of SOURCES) fs.cpSync(path.join(repoRoot, s), path.join(dir, s), { recursive: true });
+  return dir;
 }
 
-export const sha = (file) => crypto.createHash('sha256').update(fs.readFileSync(file)).digest('hex');
-
-/** Map of relative path -> sha256 for every file under dir. */
-export function treeHashes(dir) {
-  const out = {};
-  (function walk(d) {
-    for (const e of fs.readdirSync(d, { withFileTypes: true })) {
-      const abs = path.join(d, e.name);
-      if (e.isDirectory()) walk(abs);
-      else out[path.relative(dir, abs).split(path.sep).join('/')] = sha(abs);
-    }
-  })(dir);
-  return out;
+/** Run the bond CLI. */
+export function bond(args, { src, publish, env = {} } = {}) {
+  const res = spawnSync(process.execPath, [CLI, ...args], {
+    cwd: repoRoot,
+    encoding: 'utf8',
+    env: { ...process.env, NO_COLOR: '1', ...(src ? { BOND_SOURCE_ROOT: src } : {}), ...(publish ? { BOND_PUBLISH_ROOT: publish } : {}), ...env },
+  });
+  return { status: res.status, out: `${res.stdout}${res.stderr}` };
 }
+
+export const out = (publish) => publish;
+export const skinOut = (publish) => path.join(out(publish), 'theme', 'Skins', 'Bond.Theme');
+export function packageFile(publish) {
+  const dir = path.join(out(publish), 'packages');
+  return path.join(dir, fs.readdirSync(dir).find((f) => f.endsWith('.zip')));
+}
+
+/** Minimal DNN site layout (what the installer simulator expects). */
+export function fakeSite() {
+  const site = tmp('site');
+  fs.writeFileSync(path.join(site, 'web.config'), '<configuration />');
+  fs.mkdirSync(path.join(site, 'bin'));
+  fs.writeFileSync(path.join(site, 'bin', 'DotNetNuke.dll'), '');
+  fs.mkdirSync(path.join(site, 'Portals', '_default', 'Skins'), { recursive: true });
+  fs.mkdirSync(path.join(site, 'Portals', '_default', 'Containers'), { recursive: true });
+  return site;
+}
+
+const tag = (xml, name) => [...xml.matchAll(new RegExp(`<${name}>([\\s\\S]*?)</${name}>`, 'g'))].map((m) => m[1].trim());
 
 /**
- * Copy a real theme into a temp "extra themes" root under a new id so tests can
- * break it freely. Its node_modules is a junction to the source theme's, so
- * @bond/* packages resolve exactly as they do for the real theme.
+ * Apply an install/upgrade package like DNN: per package, run Cleanup
+ * components (delete listed files), copy skin/container files from the ZIP
+ * root, extract ResourceFile ZIPs. Returns { deleted, written }.
  */
-export function cloneTheme(fromId, toId, extraRoot) {
-  const src = path.join(root, 'themes', fromId);
-  const dest = path.join(extraRoot, toId);
-  fs.cpSync(src, dest, { recursive: true, filter: (s) => !s.split(path.sep).includes('node_modules') });
-  fs.symlinkSync(path.join(src, 'node_modules'), path.join(dest, 'node_modules'), 'junction');
-  const tj = path.join(dest, 'theme.json');
-  const cfg = JSON.parse(fs.readFileSync(tj, 'utf8'));
-  cfg.id = toId;
-  cfg.dnn.packageName = `Test.${toId}`;
-  cfg.dnn.skinName = `Test.${toId}`;
-  if (cfg.dnn.containerName) { cfg.dnn.containerName = `Test.${toId}`; cfg.dnn.containerPackageName = `Test.${toId} Containers`; }
-  fs.writeFileSync(tj, JSON.stringify(cfg, null, 2));
-  const pj = path.join(dest, 'package.json');
-  const pkg = JSON.parse(fs.readFileSync(pj, 'utf8'));
-  pkg.name = `@bond-theme/${toId}`;
-  fs.writeFileSync(pj, JSON.stringify(pkg, null, 2));
-  return { dir: dest, edit: (rel, fn) => { const f = path.join(dest, rel); fs.writeFileSync(f, fn(fs.existsSync(f) ? fs.readFileSync(f, 'utf8') : '')); }, cfg: () => JSON.parse(fs.readFileSync(tj, 'utf8')), setCfg: (c) => fs.writeFileSync(tj, JSON.stringify(c, null, 2)) };
+export function installPackage(zipFile, site) {
+  const entries = new Map(readZip(fs.readFileSync(zipFile)).map((e) => [e.name, e.data]));
+  const manifest = entries.get('manifest.dnn').toString('utf8');
+  const result = { deleted: [], written: [] };
+  const write = (base, name, data) => {
+    const target = path.join(site, base.replace(/\\/g, '/'), name.replace(/\\/g, '/'));
+    fs.mkdirSync(path.dirname(target), { recursive: true });
+    fs.writeFileSync(target, data);
+    result.written.push(path.relative(site, target).split(path.sep).join('/'));
+  };
+  for (const pkg of manifest.split(/<package\b/).slice(1)) {
+    for (const comp of pkg.split(/<component\b/).slice(1)) {
+      const type = /type="([^"]+)"/.exec(comp)[1];
+      const base = tag(comp, 'basePath')[0];
+      if (type === 'Cleanup') {
+        for (const f of comp.matchAll(/<file>\s*<path>([^<]*)<\/path>\s*<name>([^<]+)<\/name>\s*<\/file>/g)) {
+          const victim = path.join(site, base.replace(/\\/g, '/'), f[1].replace(/\\/g, '/'), f[2]);
+          if (fs.existsSync(victim)) { fs.rmSync(victim); result.deleted.push(path.relative(site, victim).split(path.sep).join('/')); }
+        }
+      } else if (type === 'Skin' || type === 'Container') {
+        for (const n of tag(comp, 'name')) write(base, n, entries.get(n));
+      } else if (type === 'ResourceFile') {
+        for (const n of tag(comp, 'name')) for (const e of readZip(entries.get(n))) write(base, e.name, e.data);
+      }
+    }
+  }
+  return result;
 }
 
-export function hasGitRef(ref) {
-  return spawnSync('git', ['cat-file', '-e', ref], { cwd: root }).status === 0;
-}
-
-export function gitShow(spec) {
-  const r = spawnSync('git', ['show', spec], { cwd: root, encoding: 'utf8' });
-  return r.status === 0 ? r.stdout : null;
+/** All files below dir (posix, relative) -> content hash, for "nothing changed" assertions. */
+export function snapshotDir(dir) {
+  const outMap = {};
+  if (!fs.existsSync(dir)) return outMap;
+  for (const ent of fs.readdirSync(dir, { recursive: true, withFileTypes: true })) {
+    if (!ent.isFile()) continue;
+    const abs = path.join(ent.parentPath || ent.path, ent.name);
+    outMap[path.relative(dir, abs).split(path.sep).join('/')] = fs.readFileSync(abs).toString('base64');
+  }
+  return outMap;
 }

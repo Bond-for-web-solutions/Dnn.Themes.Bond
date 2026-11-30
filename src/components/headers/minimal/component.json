@@ -1,0 +1,20 @@
+{
+  "$schema": "../../../build/schema/component.schema.json",
+  "title": "Minimal header",
+  "description": "Logo and menu button on every screen size; all navigation in the off-canvas dialog.",
+  "slot": {
+    "name": "header",
+    "folder": "headers",
+    "variant": "minimal"
+  },
+  "styles": [
+    "_minimal.scss"
+  ],
+  "requires": [
+    "headers/base",
+    "navigation/offcanvas/default",
+    "navigation/menu",
+    "search/default"
+  ],
+  "menus": []
+}

@@ -1,0 +1,39 @@
+// ==========================================================================
+// Museo Sans, the Bond huisstijl typeface, self-hosted in the package
+// (assets/fonts/bond; web use of these files is licensed to Bond).
+// Browsers only download a face when text actually uses it: a client site
+// that sets --bond-font-body to another family never loads these files.
+// url() paths are relative to the skin root, where skin.css is written.
+// Weights: 300 body, 300 italic (merkregel), 500 labels/buttons, 700 headings.
+// ==========================================================================
+@font-face {
+  font-family: "Museo Sans";
+  font-style: normal;
+  font-weight: 300;
+  font-display: swap;
+  src: url("assets/fonts/bond/MuseoSans_300.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Museo Sans";
+  font-style: italic;
+  font-weight: 300;
+  font-display: swap;
+  src: url("assets/fonts/bond/MuseoSans_300Italic.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Museo Sans";
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url("assets/fonts/bond/MuseoSans_500.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Museo Sans";
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url("assets/fonts/bond/MuseoSans_700.woff2") format("woff2");
+}

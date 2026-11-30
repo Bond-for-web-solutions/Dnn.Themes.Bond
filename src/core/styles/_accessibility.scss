@@ -1,0 +1,53 @@
+// ==========================================================================
+// Global accessibility (WCAG 2.2 AA): skip link, reduced motion, targets.
+// ==========================================================================
+
+// Skip link: first focusable element on every page, visible on focus.
+.bond-skip-link {
+  position: absolute;
+  z-index: 1100;
+  inset-block-start: var(--bond-space-2);
+  inset-inline-start: var(--bond-space-2);
+  padding: var(--bond-space-2) var(--bond-space-3);
+  font-weight: var(--bond-font-weight-medium);
+  color: var(--bond-color-on-primary);
+  background: var(--bond-color-primary);
+  border-radius: var(--bond-radius-md);
+  transform: translateY(-200%);
+  transition: transform var(--bond-duration-fast) var(--bond-ease);
+}
+
+.bond-skip-link:focus {
+  color: var(--bond-color-on-primary);
+  transform: none;
+}
+
+// The main landmark receives focus from the skip link (tabindex="-1"):
+// no outline for that programmatic focus, it is not an interactive control.
+.bond-main:focus,
+.bond-auth-layout:focus,
+.bond-splash:focus {
+  outline: 0;
+}
+
+// More contrast requested by the OS: the soft accents (abrikoos rules and card
+// borders, muted text) become the 3:1 field border and the body text colour.
+// Declared on every element that declares base tokens, so aliases (card
+// border, Bootstrap's --bs-border-color) pick it up in light and dark.
+@media (prefers-contrast: more) {
+  :root,
+  [data-bs-theme] {
+    --bond-color-border: var(--bond-color-input-border);
+    --bond-color-text-muted: var(--bond-color-text);
+    --bond-footer-muted: var(--bond-footer-color);
+  }
+}
+
+// Reduced motion: every Bond transition/animation reads these tokens.
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --bond-duration-fast: 0s;
+    --bond-duration: 0s;
+    --bond-duration-slow: 0s;
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "$schema": "../../../build/schema/component.schema.json",
+  "title": "Classic header",
+  "description": "Logo left; main menu, search and account right from the lg breakpoint; off-canvas menu below it.",
+  "slot": {
+    "name": "header",
+    "folder": "headers",
+    "variant": "classic"
+  },
+  "styles": [
+    "_classic.scss"
+  ],
+  "requires": [
+    "headers/base",
+    "navigation/offcanvas/default",
+    "navigation/menu",
+    "search/default",
+    "navigation/language/links"
+  ],
+  "menus": [
+    "main"
+  ]
+}
