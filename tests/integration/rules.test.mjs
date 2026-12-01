@@ -16,13 +16,14 @@ function breakAndBuild(mutate) {
 }
 
 const CASES = [
+  ['BOND024', 'no release notes for the version', (src, edit) => edit('bond.config.json', (s) => s.replace(/"version": "[^"]+"/, '"version": "99.0.0"'))],
   ['BOND310', 'inline code block in a layout', (src, edit) => edit('src/core/layouts/default.ascx', (s) => s.replace('<main', '<%= DateTime.Now %>\n<main'))],
   ['BOND309', 'server code outside controls/', (src, edit) => edit('src/components/footers/simple/footer.ascx', (s) => `${s}\n<script runat="server">protected void X() {}</script>\n`)],
   ['BOND325', 'pane inside a runat=server element (DNN never finds it)', (src, edit) => edit('src/core/layouts/landing.ascx', (s) => s.replace('<main id="bond-main" class="bond-main bond-main--landing" tabindex="-1">', '<main id="bond-main" class="bond-main bond-main--landing" tabindex="-1" runat="server">'))],
   ['BOND326', 'pane inside a component', (src, edit) => edit('src/components/footers/simple/footer.ascx', (s) => `${s}\n<div id="FooterExtraPane" runat="server"></div>\n`)],
   ['BOND313', 'layout without ContentPane', (src, edit) => edit('src/core/layouts/blank.ascx', (s) => s.replace('id="ContentPane"', 'id="MainPane"'))],
   ['BOND329', 'unknown skin object property (DNN parser error)', (src, edit) => edit('src/components/navigation/breadcrumb/default/breadcrumb.ascx', (s) => s.replace('CleanerMarkup="true"', 'CleanerMarkup="true" ShowHome="true"'))],
-  ['BOND315', 'unregistered tag', (src, edit) => edit('src/components/footers/simple/footer.ascx', (s) => s.replace('<%@ Register TagPrefix="dnn" TagName="TERMS" Src="~/Admin/Skins/Terms.ascx" %>\n', ''))],
+  ['BOND315', 'unregistered tag', (src, edit) => edit('src/components/footers/simple/footer.ascx', (s) => s.replace(/<%@ Register TagPrefix="dnn" TagName="TERMS" Src="~\/Admin\/Skins\/Terms\.ascx" %>\r?\n/, ''))],
   ['BOND319', 'menu style without menudef.xml', (src, edit) => edit('src/components/footers/columns/footer.ascx', (s) => s.replace('MenuStyle="menus/footer"', 'MenuStyle="menus/bottom"'))],
   ['BOND327', 'slot default variant that does not exist', (src, edit) => edit('src/core/layouts/default.ascx', (s) => s.replace('Folder="headers" Variant="classic"', 'Folder="headers" Variant="fancy"'))],
   ['BOND328', 'config selects a variant that does not exist', (src, edit) => edit('src/config/theme.json', (s) => s.replace('"header": "classic"', '"header": "fancy"'))],

@@ -43,7 +43,9 @@ bond build
 
 The C# compile check is a separate step (`pnpm check:csharp`, ~20 s, needs the
 .NET SDK and NuGet on first run). CI runs it on every build; run it locally
-after changing `src/core/controls/*.ascx`.
+after changing `src/core/controls/*.ascx`. When no `.ascx` has server code
+(`<script runat="server">`) there is nothing for DNN to compile: the check
+reports "skipped" and passes without the .NET SDK.
 
 ## Output (`publish/`)
 
@@ -73,10 +75,13 @@ it finishes, and the C# check keeps its NuGet/obj cache in
 
 ## Releases and upgrades of the core
 
-1. Bump `version` in `bond.config.json`, update `src/package/ReleaseNotes.txt`.
+1. Bump `version` in `bond.config.json`, write `src/package/release-notes/v<version>.md` (shipped as `ReleaseNotes.txt`).
 2. `pnpm build && pnpm validate && pnpm check:csharp && pnpm test && pnpm test:browser`.
 3. `pnpm snapshot` → commit `releases/<ver>.files.json` with the release.
-4. Tag `v<version>`; the Release workflow builds, attests and drafts the GitHub release.
+4. Push, then run the VS Code task **Bond: Release on GitHub** (or
+   `scripts/release.ps1` in a terminal): it tags `v<version>` and the Release
+   workflow verifies, builds, attests and publishes the GitHub release
+   ([upgrading.md](upgrading.md#releasing)).
 
 The next build compares the current files with every older snapshot and
 emits a DNN **Cleanup** component for files the core no longer ships, so an
@@ -99,6 +104,7 @@ integration test `tests/integration/rules.test.mjs` proves each guard rail fires
 | BOND021 | Required `bond.config.json` → `dnn` field missing |
 | BOND022 | DNN package/skin/container name with unsafe characters |
 | BOND023 | `dnn.coreVersion` must look like `10.00.00` |
+| BOND024 | No release notes for the version: `<dnn.releaseNotes>/v<version>.md` is missing |
 | BOND030 | `bond brand`: invalid colour or radius |
 | BOND040 | `new-component`: invalid id |
 | BOND041 | `new-component`: component already exists |

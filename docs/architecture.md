@@ -45,7 +45,7 @@ src/                    everything that goes into the package
   custom/               starter client layer, shipped as custom.sample/ (see customization.md)
   assets/               fonts and images used by core CSS
   config/theme.json     runtime defaults (slot variants, options)
-  package/              License, ReleaseNotes
+  package/              License, release-notes/v<version>.md
 build/                  bond CLI, Stylelint plugin, JSON schemas
 tests/                  integration (node:test), browser (Playwright), support (DNN emulation)
 docs/                   this documentation

@@ -1,27 +1,135 @@
-# Release: push a tag "v<version>" (e.g. v1.1.0) matching bond.config.json
-# "version" to build the Bond Theme and attach its install ZIP to a DRAFT
-# GitHub release with a build provenance attestation. A maintainer reviews and
-# publishes the draft. Nothing is ever deployed to a DNN server from CI.
+# Release: pushing a version tag vX.Y.Z (made by the VS Code task "Bond: Release on GitHub" - scripts/release.ps1)
+# verifies, builds and publishes that tag. Nothing built on a PC is uploaded, and nothing is ever deployed to a DNN
+# server: the ZIP is installed by hand. See docs/upgrading.md#releasing.
+#
+#   plan      the tag is a version DNN can install (X.Y.Z) and equals bond.config.json "version" at the tagged commit;
+#             src/package/release-notes/vX.Y.Z.md exists and names that version; the release type (Latest / Pre-release / None) from the
+#             tag's message ("Release-Label: ..."); no published release with that tag exists.
+#   verify    lint, production build, validate, C# check against DNN 10.0 and 10.4, integration tests; a build
+#             provenance attestation for the ZIP. Its ZIP is the one that is published.
+#   browsers  Playwright in Chromium, Edge and Firefox (responsive, a11y, behaviour, SEO, CWV, custom layer).
+#   publish   only when all of that passed, in the environment "release" (give it a required reviewer to approve each
+#             release): checks the files are exactly the install ZIP, SHA256SUMS and build-manifest.json, uploads them to
+#             a draft, checks every file arrived, then publishes it with its type and release-notes/vX.Y.Z.md as the notes.
+#             A failure removes the draft: no release is ever left half made.
 name: Release
 
 on:
-  # push:
-  #   tags: ['v*.*.*']
-  workflow_dispatch:
+  push:
+    tags:
+      - 'v[0-9]+.[0-9]+.[0-9]+'
 
-permissions:
-  contents: read
+permissions: {}
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  TAG: ${{ github.ref_name }}
 
 jobs:
-  release:
-    runs-on: ubuntu-latest
-    timeout-minutes: 30
-    # Configure required reviewers on this environment in GitHub settings.
-    environment: release
+  plan:
+    name: Plan
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
     permissions:
-      contents: write      # create the draft release
+      contents: read
+    outputs:
+      version: ${{ steps.plan.outputs.version }}
+      label: ${{ steps.plan.outputs.label }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Version, notes and release type from the tag
+        id: plan
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version="${TAG#v}"
+          if ! [[ "$version" =~ ^[0-9]{1,2}\.[0-9]{1,2}\.[0-9]{1,2}$ ]]; then
+            echo "::error::$TAG isn't a version DNN can install (vX.Y.Z, each part 0-99)."; exit 1
+          fi
+          config=$(jq -r '.version' bond.config.json)
+          if [ "$config" != "$version" ]; then
+            echo "::error::$TAG != bond.config.json version $config on the tagged commit."; exit 1
+          fi
+          notes="src/package/release-notes/v$version.md"
+          if [ ! -f "$notes" ]; then
+            echo "::error::$notes is missing on the tagged commit."; exit 1
+          fi
+          if ! head -n 1 "$notes" | grep -Eq "(^|[[:space:]])v?${version//./\\.}([[:space:]]|$)"; then
+            echo "::error::$notes doesn't start with this version ($version)."; exit 1
+          fi
+          # The type chosen in VS Code, from the annotated tag's message; a tag without one: Latest.
+          ref=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/$TAG")
+          label=""
+          if [ "$(jq -r '.object.type' <<<"$ref")" = "tag" ]; then
+            sha=$(jq -r '.object.sha' <<<"$ref")
+            label=$(gh api "repos/$GITHUB_REPOSITORY/git/tags/$sha" --jq '.message' |
+              sed -nE 's/^Release-Label: *([a-z]+).*/\1/p' | head -n 1)
+          fi
+          label="${label:-latest}"
+          case "$label" in latest|prerelease|none) ;; *) echo "::error::Unknown release type '$label'."; exit 1 ;; esac
+          # A tag released already is never released again.
+          if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json isDraft --jq '.isDraft' 2>/dev/null | grep -q false; then
+            echo "::error::$TAG is published already."; exit 1
+          fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "label=$label" >> "$GITHUB_OUTPUT"
+          echo "Release $TAG - version $version, type $label"
+
+  verify:
+    name: Verify and build
+    needs: plan
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      contents: read
       id-token: write      # OIDC for the provenance attestation
       attestations: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0 # commit time = ZIP timestamps (reproducible)
+          persist-credentials: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .node-version
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm run lint
+      - run: pnpm run build
+      - run: pnpm run validate
+      - run: pnpm run check:csharp
+      - run: pnpm test
+
+      - uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-path: publish/packages/*.zip
+
+      - name: The release files
+        run: |
+          mkdir -p out
+          cp publish/packages/*.zip publish/packages/SHA256SUMS publish/reports/build-manifest.json out/
+          ls -l out
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: release
+          path: out/
+          if-no-files-found: error
+
+  browsers:
+    name: Browsers
+    needs: plan
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      contents: read
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -33,36 +141,89 @@ jobs:
           node-version-file: .node-version
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-
-      - name: Verify tag matches bond.config.json
-        shell: bash
+      - run: pnpm exec playwright install --with-deps chromium firefox msedge
+      - name: Playwright in Chromium, Edge and Firefox
         env:
-          TAG: ${{ github.ref_name }}
-        run: |
-          [[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "::error::Tag must look like v<x.y.z>"; exit 1; }
-          version=$(node -p "require('./bond.config.json').version")
-          [[ "v$version" == "$TAG" ]] || { echo "::error::Tag $TAG != bond.config.json version $version"; exit 1; }
-
-      - name: Verify
-        run: |
-          pnpm run lint
-          pnpm run build
-          pnpm run validate
-          pnpm run check:csharp
-          pnpm test
-
-      - uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+          BOND_EDGE: '1'
+        run: pnpm run test:browser
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: failure()
         with:
-          subject-path: publish/packages/*.zip
+          name: playwright-report
+          path: |
+            tests/playwright-report/
+            tests/test-results/
+          retention-days: 14
 
-      - name: Create draft release
-        env:
-          GH_TOKEN: ${{ github.token }}
-          TAG: ${{ github.ref_name }}
+  publish:
+    name: Publish
+    needs: [plan, verify, browsers]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    # Configure required reviewers on this environment in GitHub settings.
+    environment: release
+    permissions:
+      contents: write
+    env:
+      VERSION: ${{ needs.plan.outputs.version }}
+      LABEL: ${{ needs.plan.outputs.label }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: release
+          path: artifacts
+
+      - name: Exactly the release files
         run: |
-          gh release create "$TAG" --draft --verify-tag \
-            --title "Bond Theme $TAG" \
-            --notes-file src/package/ReleaseNotes.txt \
-            publish/packages/*.zip \
-            publish/packages/SHA256SUMS \
-            publish/reports/build-manifest.json
+          cd artifacts
+          dnn=$(printf '%02d.%02d.%02d' $(tr '.' ' ' <<<"$VERSION"))
+          zip="Bond.Theme_${dnn}_Install.zip"
+          expected=$(printf '%s\n' "$zip" SHA256SUMS build-manifest.json | sort | tr '\n' ' ')
+          actual=$(ls -1 | sort | tr '\n' ' ')
+          if [ "$actual" != "$expected" ]; then
+            echo "::error::Expected exactly: $expected"; echo "::error::Got: $actual"; exit 1
+          fi
+          sha256sum -c SHA256SUMS
+
+      - name: Draft release with every file
+        run: |
+          # A draft a failed run left behind goes first - only a draft: a published release is never touched.
+          state=$(gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json isDraft --jq '.isDraft' 2>/dev/null || true)
+          if [ "$state" = true ]; then
+            gh release delete "$TAG" --yes --repo "$GITHUB_REPOSITORY"
+          elif [ "$state" = false ]; then
+            echo "::error::$TAG is published already."; exit 1
+          fi
+          gh release create "$TAG" artifacts/* --draft --verify-tag --repo "$GITHUB_REPOSITORY" \
+            --title "Bond Theme $TAG" --notes-file "src/package/release-notes/$TAG.md"
+
+      - name: Every file arrived
+        run: |
+          want=$(ls -1 artifacts | sort)
+          got=$(gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json assets --jq '.assets[] | select(.state == "uploaded") | .name' | sort)
+          if [ "$want" != "$got" ]; then
+            echo "::error::The draft doesn't have every file."; echo "want: $want"; echo "got: $got"; exit 1
+          fi
+
+      - name: Publish
+        run: |
+          case "$LABEL" in
+            latest) flags=(--latest --prerelease=false) ;;
+            prerelease) flags=(--prerelease --latest=false) ;;
+            none) flags=(--latest=false --prerelease=false) ;;
+          esac
+          gh release edit "$TAG" --draft=false "${flags[@]}" --repo "$GITHUB_REPOSITORY"
+          echo "Published $TAG ($LABEL): https://github.com/$GITHUB_REPOSITORY/releases/tag/$TAG" | tee -a "$GITHUB_STEP_SUMMARY"
+
+      - name: Remove the draft after a failure
+        if: failure()
+        run: |
+          if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json isDraft --jq '.isDraft' 2>/dev/null | grep -q true; then
+            gh release delete "$TAG" --yes --repo "$GITHUB_REPOSITORY"
+            echo "The draft release was removed - nothing was published."
+          fi

@@ -137,6 +137,11 @@ export function checkCSharp({ quiet = false } = {}) {
   // Tool cache (NuGet restore, obj/bin) lives outside publish/, which holds only build output.
   const work = path.join(repoRoot, 'node_modules', '.cache', 'bond', 'csharp');
   const files = generateSources(path.join(work, 'src'));
+  // Nothing DNN would compile: no check, and no .NET SDK needed.
+  if (!files.length) {
+    if (!quiet) console.log('bond: C# compile check skipped: no .ascx has server code');
+    return { ok: true, files, output: '', skipped: true };
+  }
   fs.writeFileSync(path.join(work, 'BondCompileCheck.csproj'), CSPROJ);
   const probe = spawnSync('dotnet', ['--version'], { encoding: 'utf8' });
   if (probe.status !== 0) throw new BondError('The .NET SDK (dotnet) is required for the C# compile check: https://dotnet.microsoft.com/download', 'BOND150');

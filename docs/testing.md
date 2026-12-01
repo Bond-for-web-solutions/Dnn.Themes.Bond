@@ -4,7 +4,7 @@
 | --- | --- | --- |
 | Lint | `pnpm lint` | Stylelint guard rails (scope, BEM, no Bootstrap restyling, client layer), ESLint security rules |
 | Integration | `pnpm test` | Build and package; every DNN guard rail fails with its code; install → customise → upgrade keeps the client layer; Cleanup; brand; adding/removing components; C# compile check; fixtures in sync |
-| C# compile check | `pnpm check:csharp` | `src/core/controls/*.ascx` compile against DNN 10.0.0 and 10.4.1 at C# 5 (.NET SDK needed; NuGet on first run) |
+| C# compile check | `pnpm check:csharp` | `src/core/controls/*.ascx` compile against DNN 10.0.0 and 10.4.1 at C# 5 (.NET SDK needed; NuGet on first run); skipped when no `.ascx` has server code |
 | Browser | `pnpm test:browser` | Chrome, Edge, Firefox: 6 viewports (phone, landscape, tablet, laptop, desktop, ultrawide, touch), no horizontal scroll, screenshots, axe WCAG 2.2 AA, keyboard, target size, menus/dialog/consent/auth behaviour, auth forms untouched by DNN's CSS (`auth-isolation.spec.mjs`), SEO structure, custom layer, dark mode, Dutch texts; Chromium: Core Web Vitals |
 
 ## How browser tests see a DNN page

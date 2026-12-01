@@ -10,11 +10,11 @@ import { bond, tmp, sourceCopy, fakeSite, installPackage, packageFile, skinOut, 
 
 const SKIN = 'Portals/_default/Skins/Bond.Theme';
 
-test('install 1.0.0 -> client customises on the server -> upgrade to 1.1.0 keeps every customisation', () => {
+test('install -> client customises on the server -> upgrade to the next minor keeps every customisation', () => {
   const site = fakeSite();
   const skin = path.join(site, ...SKIN.split('/'));
 
-  // 1. Base package 1.0.0.
+  // 1. Base package (the current version).
   const src = sourceCopy();
   const pub1 = tmp('pub');
   let res = bond(['build'], { src, publish: pub1 });
@@ -24,7 +24,7 @@ test('install 1.0.0 -> client customises on the server -> upgrade to 1.1.0 keeps
   assert.ok(fs.existsSync(path.join(skin, 'custom.sample', 'styles', 'custom.css')));
   assert.ok(!fs.existsSync(path.join(skin, 'custom')), 'the package never creates custom/');
 
-  // Release bookkeeping: snapshot 1.0.0 (what `bond snapshot` writes).
+  // Release bookkeeping: snapshot the base version (what `bond snapshot` writes).
   res = bond(['snapshot'], { src, publish: pub1 });
   assert.equal(res.status, 0, res.out);
 
@@ -38,8 +38,13 @@ test('install 1.0.0 -> client customises on the server -> upgrade to 1.1.0 keeps
   const clientLayer = snapshotDir(path.join(skin, 'custom'));
   const clientLayout = fs.readFileSync(path.join(skin, 'custom-landing.ascx'));
 
-  // 3. Core 1.1.0: a component removed (search/default), a style changed.
-  fs.writeFileSync(path.join(src, 'bond.config.json'), fs.readFileSync(path.join(src, 'bond.config.json'), 'utf8').replace('"version": "1.0.0"', '"version": "1.1.0"'));
+  // 3. The next core minor: a component removed (search/default), a style changed.
+  const configFile = path.join(src, 'bond.config.json');
+  const config = fs.readFileSync(configFile, 'utf8');
+  const [major, minor] = JSON.parse(config).version.split('.').map(Number);
+  const next = `${major}.${minor + 1}.0`;
+  fs.writeFileSync(configFile, config.replace(/"version": "[^"]+"/, `"version": "${next}"`));
+  fs.writeFileSync(path.join(src, 'src', 'package', 'release-notes', `v${next}.md`), `# Bond Theme ${next}\n\nSearch component removed.\n`);
   fs.rmSync(path.join(src, 'src', 'components', 'search'), { recursive: true });
   for (const f of ['components/headers/classic/component.json', 'components/headers/centered/component.json', 'components/headers/minimal/component.json']) {
     const p = path.join(src, 'src', f);
@@ -49,7 +54,7 @@ test('install 1.0.0 -> client customises on the server -> upgrade to 1.1.0 keeps
     const p = path.join(src, 'src', f);
     fs.writeFileSync(p, fs.readFileSync(p, 'utf8').replace(/\s*<bond:Slot runat="server" ID="bondSearch"[^>]*\/>/, ''));
   }
-  fs.writeFileSync(path.join(src, 'src', 'config', 'theme.json'), fs.readFileSync(path.join(src, 'src', 'config', 'theme.json'), 'utf8').replace('  "search": "default",\n', ''));
+  fs.writeFileSync(path.join(src, 'src', 'config', 'theme.json'), fs.readFileSync(path.join(src, 'src', 'config', 'theme.json'), 'utf8').replace(/ {2}"search": "default",\r?\n/, ''));
   const pub2 = tmp('pub');
   res = bond(['build'], { src, publish: pub2 });
   assert.equal(res.status, 0, res.out);

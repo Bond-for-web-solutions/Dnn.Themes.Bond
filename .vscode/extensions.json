@@ -3,6 +3,7 @@
     "stylelint.vscode-stylelint",
     "dbaeumer.vscode-eslint",
     "editorconfig.editorconfig",
-    "ms-playwright.playwright"
+    "ms-playwright.playwright",
+    "augustocdias.tasks-shell-input"
   ]
 }

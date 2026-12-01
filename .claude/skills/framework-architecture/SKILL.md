@@ -28,7 +28,7 @@ Read `docs/architecture.md` (map + ADRs) and `docs/upgrading.md` (public API).
    names+folders, config keys, pane names (`HeroPane ContentPane FluidPane
    SidebarPane FooterPane`), layout/container file names, `data-bond-*`
    hooks, `Bond.resx` keys. Adding is minor; renaming/removing is major +
-   `ReleaseNotes.txt` migration notes. `.bond-*` classes are internal.
+   migration notes in `release-notes/v<version>.md`. `.bond-*` classes are internal.
 4. Panes live directly in layouts only.
 5. Server code only in `src/core/controls/*.ascx`, compile-checked.
 6. Client work never enters this repo (it belongs to the client's repo).

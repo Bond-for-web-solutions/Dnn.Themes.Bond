@@ -16,7 +16,10 @@ test('production build succeeds', () => {
 test('package: manifest, layouts, containers, nested resources', () => {
   const zip = new Map(readZip(fs.readFileSync(packageFile(publish))).map((e) => [e.name, e.data]));
   const manifest = zip.get('manifest.dnn').toString('utf8');
-  assert.match(manifest, /<package name="Bond\.Theme" type="Skin" version="01\.00\.00">/);
+  const version = JSON.parse(fs.readFileSync(path.join(import.meta.dirname, '..', '..', 'bond.config.json'), 'utf8')).version;
+  const dnnVersion = version.split('.').map((n) => n.padStart(2, '0')).join('.');
+  assert.ok(manifest.includes(`<package name="Bond.Theme" type="Skin" version="${dnnVersion}">`), `manifest has version ${dnnVersion}`);
+  assert.match(zip.get('ReleaseNotes.txt').toString('utf8'), new RegExp(`^# Bond Theme ${version.replaceAll('.', '\\.')}\\n`), 'ReleaseNotes.txt is this version\'s release-notes/v<version>.md');
   assert.match(manifest, /<package name="Bond\.Theme\.Containers" type="Container"/);
   assert.match(manifest, /<dependency type="CoreVersion">10\.00\.00<\/dependency>/);
   for (const l of ['default', 'fullwidth', 'sidebar', 'landing', 'auth', 'splash', 'blank']) assert.ok(zip.has(`${l}.ascx`), `layout ${l}`);

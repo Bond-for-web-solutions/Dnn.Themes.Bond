@@ -280,13 +280,17 @@ function checkBudgets(project, stage, diag) {
 
 function packageTheme({ project, stage, layouts, containers, cleanup, mtime, diag, mode }) {
   const d = project.dnn;
+  // One Markdown file per version (dnn.releaseNotes is the folder); DNN shows it as ReleaseNotes.txt.
+  const notesRel = `${d.releaseNotes}/v${project.version}.md`;
+  const notesFile = path.join(sourceRoot, ...notesRel.split('/'));
+  if (!fs.existsSync(notesFile)) throw new BondError(`No release notes for ${project.version}: write ${notesRel} (docs/upgrading.md#releasing).`, 'BOND024', { file: project.configFile });
   const skinRes = stage.list('skin').filter((f) => !layouts.includes(f.path));
   const contRes = stage.list('container').filter((f) => !containers.includes(f.path));
   const manifest = generateManifest({ dnn: d, version: project.dnnVersion, layouts, containers, hasSkinResources: skinRes.length > 0, hasContainerResources: contRes.length > 0, cleanup });
   const entries = [
     { name: 'manifest.dnn', data: Buffer.from(manifest, 'utf8') },
     { name: 'License.txt', data: readNormalized(path.join(sourceRoot, d.license)) },
-    { name: 'ReleaseNotes.txt', data: readNormalized(path.join(sourceRoot, d.releaseNotes)) },
+    { name: 'ReleaseNotes.txt', data: readNormalized(notesFile) },
   ];
   const rootNames = new Set(entries.map((e) => e.name.toLowerCase()));
   for (const f of [...layouts.map((l) => stage.files.get(stage.key('skin', l))), ...containers.map((c) => stage.files.get(stage.key('container', c)))]) {

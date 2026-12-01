@@ -1,7 +1,7 @@
 {
   "$schema": "./build/schema/bond.config.schema.json",
   "$comment": "Build configuration of the Bond Theme package. NEVER change dnn.packageName, skinName or containerName: installed sites upgrade by these names. docs/build-system.md",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "dnn": {
     "packageName": "Bond.Theme",
     "friendlyName": "Bond Theme",
@@ -19,7 +19,7 @@
       "email": ""
     },
     "license": "src/package/License.txt",
-    "releaseNotes": "src/package/ReleaseNotes.txt"
+    "releaseNotes": "src/package/release-notes"
   },
   "globalSelectors": [
     "*",

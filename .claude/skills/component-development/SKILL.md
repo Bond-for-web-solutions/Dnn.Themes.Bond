@@ -59,5 +59,5 @@ DNN markup to `SKIN_OBJECTS` in `tests/support/render.mjs`. Run
 ## Remove
 
 Delete the folder, its `requires` references and config defaults; the build
-must pass; note it in `ReleaseNotes.txt` (removing a variant clients may
+must pass; note it in the release notes (`src/package/release-notes/v<version>.md`) (removing a variant clients may
 select = major). `pnpm snapshot` at release makes Cleanup remove the files.

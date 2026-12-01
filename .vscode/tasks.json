@@ -110,39 +110,6 @@
       "group": "build"
     },
     {
-      "label": "Bond: Validate package",
-      "detail": "Re-verify publish/ (files, ZIP, checksums)",
-      "type": "process",
-      "command": "node",
-      "args": [
-        "${workspaceFolder}/build/bin/bond.mjs",
-        "validate"
-      ],
-      "options": {
-        "cwd": "${workspaceFolder}"
-      },
-      "presentation": {
-        "reveal": "always",
-        "panel": "dedicated",
-        "clear": true,
-        "showReuseMessage": false
-      },
-      "problemMatcher": {
-        "owner": "bond",
-        "fileLocation": "absolute",
-        "pattern": {
-          "regexp": "^(?:\\u001b\\[[0-9;]*m)*(.+?)\\((\\d+),(\\d+)\\): (error|warning|info) (BOND\\d+): (.*?)(?:\\u001b\\[[0-9;]*m)*$",
-          "file": 1,
-          "line": 2,
-          "column": 3,
-          "severity": 4,
-          "code": 5,
-          "message": 6
-        }
-      },
-      "group": "build"
-    },
-    {
       "label": "Bond: Draw preview images",
       "detail": "Layout/container pictures for the DNN pickers (after adding a layout or container)",
       "type": "process",
@@ -150,108 +117,6 @@
       "args": [
         "${workspaceFolder}/build/bin/bond.mjs",
         "thumbnails"
-      ],
-      "options": {
-        "cwd": "${workspaceFolder}"
-      },
-      "presentation": {
-        "reveal": "always",
-        "panel": "dedicated",
-        "clear": true,
-        "showReuseMessage": false
-      },
-      "problemMatcher": {
-        "owner": "bond",
-        "fileLocation": "absolute",
-        "pattern": {
-          "regexp": "^(?:\\u001b\\[[0-9;]*m)*(.+?)\\((\\d+),(\\d+)\\): (error|warning|info) (BOND\\d+): (.*?)(?:\\u001b\\[[0-9;]*m)*$",
-          "file": 1,
-          "line": 2,
-          "column": 3,
-          "severity": 4,
-          "code": 5,
-          "message": 6
-        }
-      },
-      "group": "build"
-    },
-    {
-      "label": "Bond: Compile-check server code",
-      "detail": "controls/*.ascx against DNN 10.0 and 10.4 (needs the .NET SDK)",
-      "type": "process",
-      "command": "node",
-      "args": [
-        "${workspaceFolder}/build/bin/bond.mjs",
-        "check-csharp"
-      ],
-      "options": {
-        "cwd": "${workspaceFolder}"
-      },
-      "presentation": {
-        "reveal": "always",
-        "panel": "dedicated",
-        "clear": true,
-        "showReuseMessage": false
-      },
-      "problemMatcher": {
-        "owner": "bond",
-        "fileLocation": "absolute",
-        "pattern": {
-          "regexp": "^(?:\\u001b\\[[0-9;]*m)*(.+?)\\((\\d+),(\\d+)\\): (error|warning|info) (BOND\\d+): (.*?)(?:\\u001b\\[[0-9;]*m)*$",
-          "file": 1,
-          "line": 2,
-          "column": 3,
-          "severity": 4,
-          "code": 5,
-          "message": 6
-        }
-      },
-      "group": "build"
-    },
-    {
-      "label": "Bond: New component…",
-      "detail": "Scaffold src/components/<category>/<name>",
-      "type": "process",
-      "command": "node",
-      "args": [
-        "${workspaceFolder}/build/bin/bond.mjs",
-        "new-component",
-        "${input:componentId}"
-      ],
-      "options": {
-        "cwd": "${workspaceFolder}"
-      },
-      "presentation": {
-        "reveal": "always",
-        "panel": "dedicated",
-        "clear": true,
-        "showReuseMessage": false
-      },
-      "problemMatcher": {
-        "owner": "bond",
-        "fileLocation": "absolute",
-        "pattern": {
-          "regexp": "^(?:\\u001b\\[[0-9;]*m)*(.+?)\\((\\d+),(\\d+)\\): (error|warning|info) (BOND\\d+): (.*?)(?:\\u001b\\[[0-9;]*m)*$",
-          "file": 1,
-          "line": 2,
-          "column": 3,
-          "severity": 4,
-          "code": 5,
-          "message": 6
-        }
-      },
-      "group": "build"
-    },
-    {
-      "label": "Bond: Brand tokens for a client…",
-      "detail": "Primary colour -> custom.css token block with a contrast check",
-      "type": "process",
-      "command": "node",
-      "args": [
-        "${workspaceFolder}/build/bin/bond.mjs",
-        "brand",
-        "--primary",
-        "${input:primaryColour}"
       ],
       "options": {
         "cwd": "${workspaceFolder}"
@@ -380,39 +245,6 @@
       "group": "build"
     },
     {
-      "label": "Bond: Record release snapshot",
-      "detail": "File list of this release (DNN Cleanup on the next upgrade)",
-      "type": "process",
-      "command": "node",
-      "args": [
-        "${workspaceFolder}/build/bin/bond.mjs",
-        "snapshot"
-      ],
-      "options": {
-        "cwd": "${workspaceFolder}"
-      },
-      "presentation": {
-        "reveal": "always",
-        "panel": "dedicated",
-        "clear": true,
-        "showReuseMessage": false
-      },
-      "problemMatcher": {
-        "owner": "bond",
-        "fileLocation": "absolute",
-        "pattern": {
-          "regexp": "^(?:\\u001b\\[[0-9;]*m)*(.+?)\\((\\d+),(\\d+)\\): (error|warning|info) (BOND\\d+): (.*?)(?:\\u001b\\[[0-9;]*m)*$",
-          "file": 1,
-          "line": 2,
-          "column": 3,
-          "severity": 4,
-          "code": 5,
-          "message": 6
-        }
-      },
-      "group": "build"
-    },
-    {
       "label": "Bond: Install dependencies",
       "detail": "pnpm install --frozen-lockfile",
       "type": "process",
@@ -444,19 +276,98 @@
         }
       },
       "group": "build"
+    },
+    {
+      "label": "Bond: Release on GitHub",
+      "detail": "Type, version, commit, confirm - GitHub verifies, builds and publishes the release",
+      "type": "process",
+      "command": "powershell",
+      "osx": {
+        "command": "pwsh"
+      },
+      "linux": {
+        "command": "pwsh"
+      },
+      "args": [
+        "-NoProfile",
+        "-ExecutionPolicy",
+        "Bypass",
+        "-File",
+        "${workspaceFolder}/scripts/release.ps1",
+        "-Label",
+        "${input:releaseLabel}",
+        "-Version",
+        "${input:releaseVersion}",
+        "-Commit",
+        "${input:releaseCommit}",
+        "-Confirm",
+        "${input:releaseConfirm}"
+      ],
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "presentation": {
+        "reveal": "always",
+        "panel": "dedicated",
+        "focus": true,
+        "clear": true,
+        "showReuseMessage": false
+      },
+      "problemMatcher": [],
+      "group": "build"
     }
   ],
   "inputs": [
     {
-      "id": "componentId",
-      "type": "promptString",
-      "description": "Component id: <category>/<name> (e.g. ui/quote). For a slot variant add --slot <name> in the terminal instead."
+      "id": "releaseLabel",
+      "type": "command",
+      "command": "shellCommand.execute",
+      "args": {
+        "command": "powershell",
+        "commandArgs": [
+          "-NoProfile",
+          "-Command",
+          "'latest|$(star-full) Latest|what sites should install|Marked Latest on the releases page',",
+          "'prerelease|$(beaker) Pre-release|not ready for production|Published, marked Pre-release; the final release needs the next version (DNN has no -rc versions)',",
+          "'none|$(circle-slash) None|published, but not the latest|Listed on the releases page without a label; the latest stays as it is'"
+        ],
+        "description": "1/4 Release type",
+        "fieldSeparator": "|"
+      }
     },
     {
-      "id": "primaryColour",
-      "type": "promptString",
-      "description": "Primary brand colour (hex)",
-      "default": "#1f5f8b"
+      "id": "releaseVersion",
+      "type": "command",
+      "command": "shellCommand.execute",
+      "args": {
+        "command": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/release.ps1 -Suggest -Label ${input:releaseLabel}",
+        "cwd": "${workspaceFolder}",
+        "description": "2/4 Version - pick one, or type another (X.Y.Z, as in bond.config.json)",
+        "fieldSeparator": "|",
+        "allowCustomValues": true
+      }
+    },
+    {
+      "id": "releaseCommit",
+      "type": "command",
+      "command": "shellCommand.execute",
+      "args": {
+        "command": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/release.ps1 -Commits -Version ${input:releaseVersion}",
+        "cwd": "${workspaceFolder}",
+        "description": "3/4 Commit to release (pushed, with that version in bond.config.json)",
+        "fieldSeparator": "|"
+      }
+    },
+    {
+      "id": "releaseConfirm",
+      "type": "command",
+      "command": "shellCommand.execute",
+      "args": {
+        "command": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/release.ps1 -Summary -Label ${input:releaseLabel} -Version ${input:releaseVersion} -Commit ${input:releaseCommit}",
+        "cwd": "${workspaceFolder}",
+        "description": "4/4 Confirm the release",
+        "fieldSeparator": "|"
+      }
     }
   ]
 }
