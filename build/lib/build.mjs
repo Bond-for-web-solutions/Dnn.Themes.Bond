@@ -210,7 +210,7 @@ function validateStage({ project, stage, roots, diag, prod, cssOutputs, componen
     }
   }
 
-  const ctx = { resx, slots: new Map() };
+  const ctx = { resx, slots: new Map(), containerName: project.dnn.containerName, containers: new Set([...containerFiles].filter((c) => c.endsWith('.ascx')).map((c) => c.toLowerCase())) };
   for (const l of layouts) checkAscx({ root: roots.skin, relFile: l, kind: 'layout', diag, stagedFiles: skinFiles, cspLevel, ctx });
   for (const c of containers) checkAscx({ root: roots.container, relFile: c, kind: 'container', diag, stagedFiles: containerFiles, cspLevel, ctx });
   for (const f of [...skinFiles].filter((x) => x.endsWith('.ascx') && (x.startsWith('controls/') || x.startsWith('components/')))) {
@@ -224,7 +224,7 @@ function validateStage({ project, stage, roots, diag, prod, cssOutputs, componen
       const probe = `__probe_${name}`;
       fs.copyFileSync(path.join(roots.skin, f), path.join(roots.skin, probe));
       try {
-        checkAscx({ root: roots.skin, relFile: probe, kind: 'layout', diag, stagedFiles: skinFiles, cspLevel, ctx: { resx } });
+        checkAscx({ root: roots.skin, relFile: probe, kind: 'layout', diag, stagedFiles: skinFiles, cspLevel, ctx: { resx, containerName: ctx.containerName, containers: ctx.containers } });
       } finally { fs.rmSync(path.join(roots.skin, probe)); }
     } else {
       checkAscx({ root: roots.skin, relFile: f, kind: 'control', diag, stagedFiles: skinFiles, cspLevel, ctx: { resx } });

@@ -12,7 +12,7 @@
     <div class="bond-splash__logo" role="img" aria-label="Bond"></div>
     <h1 class="bond-splash__title"><bond:Text runat="server" Key="Splash.Title" Default="This website is under construction" /></h1>
     <p class="bond-splash__text"><bond:Text runat="server" Key="Splash.Text" Default="We are building our new website. Please come back soon." /></p>
-    <div id="ContentPane" class="bond-pane bond-splash__pane" runat="server" containertype="G" containername="Bond.Theme" containersrc="Plain.ascx"></div>
+    <div id="ContentPane" class="bond-pane bond-splash__pane" runat="server" containertype="G" containername="Bond.Theme" containersrc="None.ascx"></div>
     <hr class="bond-splash__rule" />
     <p class="bond-splash__footer">
       <bond:Text runat="server" Key="Splash.Credit" Default="Website developed by" />

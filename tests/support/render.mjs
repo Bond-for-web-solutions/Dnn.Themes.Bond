@@ -80,7 +80,7 @@ const SKIN_OBJECTS = {
   },
   login: (a) => `<a id="dnn_dnnLOGIN_loginLink" title="Login" class="${esc(a.cssclass || 'SkinObject')}" rel="nofollow" href="/login?returnurl=%2f">Login</a>`,
   user: (a) => `<a id="dnn_dnnUSER_registerLink" title="Register" class="${esc(a.cssclass || 'SkinObject')}" rel="nofollow" href="/register?returnurl=%2f">Register</a>`,
-  search: (a) => `<span id="dnn_dnnSearch_ClassicSearch"><span class="searchInputContainer" data-moreresults="See More Results" data-noresult="No Results Found"><input name="dnn$dnnSearch$txtSearch" type="text" maxlength="255" size="20" id="dnn_dnnSearch_txtSearch" class="NormalTextBox" aria-label="Search" autocomplete="off" placeholder="Search..."><a class="dnnSearchBoxClearText" title="Clear search text"></a></span><a id="dnn_dnnSearch_cmdSearch" class="${esc(a.cssclass || 'SkinObject')}" href="javascript:__doPostBack('dnn$dnnSearch$cmdSearch','')">Search</a></span>`,
+  search: (a) => `<span id="dnn_dnnSearch_ClassicSearch"><span class="searchInputContainer" data-moreresults="See More Results" data-noresult="No Results Found"><input name="dnn$dnnSearch$txtSearch" type="text" maxlength="255" size="20" id="dnn_dnnSearch_txtSearch" class="NormalTextBox" aria-label="Search" autocomplete="off" placeholder="Search..."><a class="dnnSearchBoxClearText" title="Clear search text"></a></span><a id="dnn_dnnSearch_cmdSearch" class="${esc(a.cssclass || 'SkinObject')}" href="javascript:__doPostBack('dnn$dnnSearch$cmdSearch','')">Search</a></span><script type="text/plain">/* emulated: DNN renders its searchSkinObject init script here, inside the skin object */ dnn.searchSkinObject.init();</script>`,
   breadcrumb: (a, page) => (page.level < 2 ? '' : `<nav class="dnnBreadcrumb" aria-label="Breadcrumb"><ol itemscope itemtype="https://schema.org/BreadcrumbList"><li itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem"><a href="/services" class="${esc(a.cssclass)}" itemprop="item"><span itemprop="name">Services</span></a><meta itemprop="position" content="1" /></li><li itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem" aria-current="page"><a href="/services/hosting" class="${esc(a.cssclass)}" itemprop="item"><span itemprop="name">${esc(page.title)}</span></a><meta itemprop="position" content="2" /></li></ol></nav>`),
   copyright: (a) => `<span id="dnn_dnnCopyright_lblCopyright" class="${esc(a.cssclass)}">Copyright 2026 by Acme</span>`,
   privacy: (a) => `<a id="dnn_dnnPrivacy_hypPrivacy" class="${esc(a.cssclass)}" rel="nofollow" href="/privacy">Privacy Statement</a>`,
@@ -94,6 +94,7 @@ function renderControls(text, ctx, depth = 0) {
     const a = attrs(rest);
     const t = tag.toLowerCase();
     if (prefix === 'bond' && t === 'theme') return '';
+    if (prefix === 'bond' && t === 'text' && /^page$/i.test(a.source || '')) return esc(ctx.page.title);
     if (prefix === 'bond' && t === 'text') return esc(ctx.texts[resxName(a.key || '')] || a.default || '');
     if (prefix === 'bond' && t === 'slot') {
       const file = resolveSlot({ name: a.name, folder: a.folder, variant: a.variant }, ctx.config, ctx.customDir);
@@ -122,7 +123,7 @@ const DNN_MODULES = {
   sendpassword: ['admin.css', 'security-module.css'],
 };
 
-function renderModule({ module, container = 'Standard', title }, ctx) {
+function renderModule({ module, container = 'None', title }, ctx) {
   const id = ++moduleCounter;
   const html = read(path.join(fixtures, 'modules', `${module}.html`)).replace(/^<!--[\s\S]*?-->\s*/, '');
   const dnnCss = DNN_MODULES[module];
@@ -171,7 +172,7 @@ export function renderPage(name) {
   bodyAttrs.push(`data-bond-i18n="${esc(JSON.stringify(i18n))}"`);
   if (config.colorMode === 'auto') ctx.headScripts.push(`/skin/${ctx.customId}/resources/js/color-mode.js`);
 
-  const css = ['/dnn/dnn-css-variables.css', '/dnn/default.css', ...ctx.dnnStyles, `/skin/${ctx.customId}/skin.css`];
+  const css = ['/dnn/dnn-css-variables.css', '/dnn/default.css', ...ctx.dnnStyles, '/dnn/search-skin-object.css', `/skin/${ctx.customId}/skin.css`];
   if (fs.existsSync(path.join(skinDir, `${page.layout}.css`))) css.push(`/skin/${ctx.customId}/${page.layout}.css`);
   css.push(...ctx.styles);
   if (customDir && fs.existsSync(path.join(customDir, 'styles', 'custom.css'))) css.push(`/skin/${ctx.customId}/custom/styles/custom.css`);

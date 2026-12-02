@@ -11,6 +11,7 @@
   <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
   <data name="SkipLink.Text" xml:space="preserve"><value>Direct naar de inhoud</value></data>
   <data name="Nav.Main" xml:space="preserve"><value>Hoofdnavigatie</value></data>
+  <data name="Search.Open" xml:space="preserve"><value>Zoeken</value></data>
   <data name="Nav.Menu" xml:space="preserve"><value>Menu</value></data>
   <data name="Nav.Close" xml:space="preserve"><value>Menu sluiten</value></data>
   <data name="Nav.SubmenuFor" xml:space="preserve"><value>Submenu {0}</value></data>

@@ -10,6 +10,7 @@
 //    autofill-sign-in-form / autofill-sign-up-form)
 //  - a "Show password" toggle button with aria-pressed (WCAG 3.3.8)
 //  - DNN's hover-only field help shown as a hint below the label
+//  - native checkboxes/radios kept (DNN's sprite replacement opted out)
 //  - DNN validator messages -> aria-invalid + aria-describedby while shown,
 //    a polite announcement on change, focus to the first error after a
 //    failed submit or a postback with errors (accessible-error-announcement)
@@ -127,6 +128,26 @@ function addHints(form) {
   }
 }
 
+// DNN's dnnCheckbox plugin (dnn.jquery.js, run on every .dnnForm checkbox and
+// radio after page load and each partial postback) hides the native input
+// (inline opacity: 0, z-index: -1) and draws a sprite <span class="dnnCheckbox">
+// instead. The auth clean slate (`all: revert`) drops that sprite's styling,
+// so the box vanished ("Remember login"). Keep the native, branded input:
+// opt out with DNN's own `normalCheckBox`/`normalRadioButton` classes (our
+// deferred script runs before DNN's jQuery-ready timer), and undo the wrap if
+// DNN got there first (after an UpdatePanel postback).
+function keepNativeChecks(form) {
+  for (const input of form.querySelectorAll('[type=checkbox],[type=radio]')) {
+    input.classList.add('normalCheckBox', 'normalRadioButton');
+    const sprite = input.nextElementSibling;
+    if (sprite?.matches('.dnnCheckbox,.dnnRadiobutton')) {
+      // The plugin's state poller keeps updating only the removed sprite.
+      sprite.remove();
+      input.style.position = input.style.zIndex = input.style.opacity = '';
+    }
+  }
+}
+
 // --- DNN validators -> ARIA ------------------------------------------------
 const shown = (el) => el.getClientRects().length > 0 && getComputedStyle(el).visibility !== 'hidden';
 const flagged = new WeakSet();
@@ -197,6 +218,8 @@ function listen() {
 
 export function initAuth(root = document) {
   for (const form of root.querySelectorAll(SCOPES)) {
+    // Every run, before the ready check: a partial postback can re-wrap.
+    keepNativeChecks(form);
     // Nested scopes (.dnnLogin > .dnnLoginService): the outer one handles all.
     if (form.hasAttribute('data-bond-auth-ready') || (form.parentElement && form.parentElement.closest(SCOPES))) continue;
     form.setAttribute('data-bond-auth-ready', '');

@@ -82,7 +82,10 @@ Copy `custom.sample/layouts/custom-landing.ascx` to the skin root as
 `custom-<name>.ascx`. Keep the core pane names (`HeroPane`, `ContentPane`,
 `FluidPane`, `FooterPane`) so pages can switch layouts without losing modules,
 and keep panes as direct children of the layout (never inside a
-`runat="server"` element). DNN lists it in the layout picker immediately.
+`runat="server"` element). Widths come from the layout: wrap `ContentPane` in
+`<div class="container">`; give every pane `containersrc="None.ascx"` (or
+`Title.ascx`/`Card.ascx`) - since 2.0.0 there is no Standard, Fluid, Plain or
+Heading container. DNN lists it in the layout picker immediately.
 For a picture in the picker, put `custom-<name>.png` (400×400) and
 `thumbnail_custom-<name>.png` (150×150) next to it.
 

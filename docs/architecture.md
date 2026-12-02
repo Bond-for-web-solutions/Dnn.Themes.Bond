@@ -27,10 +27,10 @@ through tokens, without touching the core.
 bond.config.json        package identity (NEVER change names), version, budgets
 src/                    everything that goes into the package
   core/
-    layouts/            DNN layouts: default, fullwidth, sidebar, landing, auth, splash, blank
+    layouts/            DNN layouts: default, sidebar, auth, splash
     partials/           _registers, _head, _footer (SSI includes shared by layouts)
     controls/           the only server code: Theme.ascx, Slot.ascx, Text.ascx (compile-checked)
-    containers/         Standard, Title, Heading, Fluid, Plain, Card, None
+    containers/         Title, Card, None (pane widths come from the layouts)
     previews/           picker images per layout/container (pnpm thumbnails)
     menus/              DDRMenu Razor templates: main, mobile, sub, footer
     authentication/     styling + enhancement of DNN's login/registration forms

@@ -141,6 +141,7 @@ integration test `tests/integration/rules.test.mjs` proves each guard rail fires
 | BOND320 | Menu folder with a template but no `menudef.xml` |
 | BOND321 | `menudef.xml` without `<template>` |
 | BOND322 | `menudef.xml` template file missing |
+| BOND323 | A pane's `containername`/`containersrc` is not a container this package ships (DNN would fall back to the site default) |
 | BOND325 | Pane nested inside another `runat="server"` element (DNN never finds it) |
 | BOND326 | Pane inside a component/control (DNN only finds panes in the layout) |
 | BOND327 | `<bond:Slot>`: missing attribute, invalid name, or default variant without its `.ascx` |
@@ -150,7 +151,7 @@ integration test `tests/integration/rules.test.mjs` proves each guard rail fires
 | BOND331 | Inline `<script>` block |
 | BOND332 | `javascript:` URL in markup |
 | BOND333 | `Html.Raw` in a Razor template (warning: check the value) |
-| BOND335 | Text key missing from `App_LocalResources/Bond.resx` |
+| BOND335 | `<bond:Text>` without a Key (or `Source="Page"`), or a key missing from `App_LocalResources/Bond.resx` |
 | BOND336 | A culture file (`Bond.nl-NL.resx`) misses translations (warning) |
 | BOND340 | CSS at the skin root that matches no layout (DNN will not load it) |
 | BOND350 | `@layer` in shipped CSS |

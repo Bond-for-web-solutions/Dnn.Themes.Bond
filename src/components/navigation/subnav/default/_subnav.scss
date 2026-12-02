@@ -1,11 +1,9 @@
-// Section navigation (sidebar layout, core/menus/sub).
+// Section navigation (sidebar layout, core/menus/sub). Sits directly on the
+// side bar's surface: no box of its own.
 .bond-subnav {
   display: flex;
   flex-direction: column;
   gap: var(--bond-space-2);
-  padding: var(--bond-space-3);
-  background: var(--bond-color-surface);
-  border-radius: var(--bond-radius-md);
 }
 
 // A real heading (h2) that names the navigation, sized like body text.

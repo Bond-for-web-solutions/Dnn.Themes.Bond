@@ -43,7 +43,8 @@ default.css (5, unlayered, element reset) → module CSS (10) → `skin.css` (15
   only as a reset. Element that is also `.container` →
   `@include bond-container-padding($start, $end)`. No `margin-*`/`padding-*`
   longhands (Stylelint). Margin only next to markup we don't own (DNN forms,
-  Plain module rhythm, content helpers), with a disable comment saying why.
+  content helpers), with a disable comment saying why. Module rhythm is the
+  pane's `gap` (containers have no spacing).
   Flex/grid around module content changes margin collapsing: check the
   screenshot diffs.
 - Brand colour as text, focus outline or thin border → `--bond-color-primary-strong`

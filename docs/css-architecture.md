@@ -80,10 +80,10 @@ One system, enforced by Stylelint (`property-disallowed-list`,
 
 **Exceptions (margin with a described disable comment):** spacing whose
 siblings are not ours. Bootstrap's own CSS (reboot, `.alert`, `mb-*`
-utilities) keeps its margins: client module content depends on them. The
-Plain container keeps `margin-bottom`, because it must collapse with the
-module content's last margin (a gap or padding would add 1rem below every
-Plain module that ends in a `<p>`). DNN's login/registration forms and
+utilities) keeps its margins: client module content depends on them. Panes
+stack their modules with `gap` (2.0.0; containers have no spacing of their
+own); a module's own last margin (a `<p>`) adds to that gap, as flex items
+do not collapse margins. DNN's login/registration forms and
 `.dnnFormMessage` keep margins, because DNN's parent also holds validators
 and provider markup. `.bond-notice` and `.bond-label` keep theirs, because they
 live in the editor's HTML flow. Anything new outside these cases uses `gap`.

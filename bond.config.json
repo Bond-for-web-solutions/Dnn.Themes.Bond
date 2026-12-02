@@ -1,7 +1,7 @@
 {
   "$schema": "./build/schema/bond.config.schema.json",
   "$comment": "Build configuration of the Bond Theme package. NEVER change dnn.packageName, skinName or containerName: installed sites upgrade by these names. docs/build-system.md",
-  "version": "1.0.1",
+  "version": "2.0.0",
   "dnn": {
     "packageName": "Bond.Theme",
     "friendlyName": "Bond Theme",
@@ -9,7 +9,7 @@
     "skinName": "Bond.Theme",
     "containerPackageName": "Bond.Theme.Containers",
     "containerFriendlyName": "Bond Theme containers",
-    "containerDescription": "Module containers for the Bond Theme: Standard, Title, Heading, Fluid, Plain, Card, None.",
+    "containerDescription": "Module containers for the Bond Theme: Title, Card, None.",
     "containerName": "Bond.Theme",
     "coreVersion": "10.00.00",
     "owner": {
@@ -46,7 +46,7 @@
   "budgets": {
     "skin.css": { "brotli": 32000 },
     "splash.css": { "brotli": 1600 },
-    "resources/js/theme.js": { "brotli": 4800 },
+    "resources/js/theme.js": { "brotli": 4900 },
     "resources/js/head.js": { "brotli": 450 },
     "resources/js/color-mode.js": { "brotli": 300 }
   }

@@ -18,9 +18,11 @@ Docs: `docs/dnn-integration.md` (facts with sources), `docs/architecture.md`.
 ```
 
 - Pane = `<div id="XPane" runat="server" containertype="G"
-  containername="Bond.Theme" containersrc="Standard.ascx">` as a DIRECT child
+  containername="Bond.Theme" containersrc="None.ascx">` as a DIRECT child
   of the layout (plain HTML wrappers are fine, `runat="server"` wrappers are
-  not). Standard pane names: HeroPane, ContentPane, FluidPane, SidebarPane, FooterPane.
+  not). `containersrc` must be a container the package ships (Title, Card,
+  None; BOND323). Widths come from the layout (ContentPane in a `.container`),
+  never from the container. Standard pane names: HeroPane, ContentPane, FluidPane, SidebarPane, FooterPane.
 - `Register Src` in an included partial is relative to the LAYOUT file.
 - No `<% %>` code blocks (503). Logic → `src/core/controls/*.ascx`.
 

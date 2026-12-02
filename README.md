@@ -12,8 +12,8 @@ components and layouts.
 - Component variants by configuration: headers (classic, centered, minimal),
   footers (columns, simple), breadcrumb, section navigation, search, language,
   off-canvas menu, back to top, cookie consent.
-- Layouts: default, fullwidth, sidebar, landing, auth, splash, blank.
-  Containers: Standard, Title, Heading, Fluid, Plain, Card, None.
+- Layouts: default, sidebar (header + full-height side bar), auth, splash.
+  Containers: Title, Card, None (widths come from the panes).
 - Built in: Bond splash screen, styled DNN login/registration, accessibility
   (WCAG 2.2 AA), SEO (semantic markup, breadcrumb schema, Open Graph, JSON-LD),
   performance budgets.

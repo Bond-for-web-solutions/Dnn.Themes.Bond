@@ -37,6 +37,12 @@ The **public API** a client layer may rely on:
 `.bond-*` class names are **not** public: clients style through tokens, so the
 core may refactor its CSS in a minor release.
 
+## Migrations
+
+| Version | What a site must do before upgrading |
+| --- | --- |
+| 2.0.0 | Move pages off the removed layouts (blank, fullwidth, landing -> default) and modules off the removed containers (Standard, Heading, Fluid, Plain -> None or Title); set the site's default container to `Bond.Theme - None`; in client `custom-*.ascx` layouts replace those `containersrc` values with `None.ascx` and wrap `ContentPane` in `<div class="container">`; auth pages show the page name as h1. Full steps: `src/package/release-notes/v2.0.0.md`. |
+
 ## Checklist for a release
 
 1. `pnpm lint && pnpm build && pnpm validate && pnpm check:csharp && pnpm test && pnpm test:browser`

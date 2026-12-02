@@ -22,7 +22,8 @@ In VS Code, `Ctrl+Shift+B` builds; every command is under *Terminal > Run Task*.
    Site Theme: `Bond.Theme - splash`. Visitors see "under construction"; you
    work on pages that set their own layout.
 3. **Use the theme.** Site Theme: `Bond.Theme - default`; Site Container:
-   `Bond.Theme - Standard`. Per page choose `landing`, `sidebar`, `fullwidth`…
+   `Bond.Theme - None`. Per page choose `default` or `sidebar`; per module
+   `Title` (module title as h2) or `Card`.
 4. **Start the client layer** in `Portals/_default/Skins/Bond.Theme/`: copy
    the folder `custom.sample` to `custom`. (Once per site. Never edit
    `custom.sample` or any core file: upgrades replace them.)

@@ -7,7 +7,7 @@
 --%>
 <footer class="bond-footer">
   <div class="container bond-footer__panes">
-    <div id="FooterPane" class="bond-pane bond-footer__pane" runat="server" containertype="G" containername="Bond.Theme" containersrc="Plain.ascx"></div>
+    <div id="FooterPane" class="bond-pane bond-footer__pane" runat="server" containertype="G" containername="Bond.Theme" containersrc="None.ascx"></div>
   </div>
   <bond:Slot runat="server" ID="bondFooter" Name="footer" Folder="footers" Variant="columns" />
 </footer>

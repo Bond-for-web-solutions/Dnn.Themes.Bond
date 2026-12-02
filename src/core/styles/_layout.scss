@@ -14,27 +14,34 @@
   min-height: 50vh;
 }
 
-// Panes: never set width here - the module container decides.
+// Panes. Widths come from the layout: HeroPane and FluidPane are edge to
+// edge, ContentPane sits in a .container (or the sidebar layout's content
+// column). Module containers (core/containers: Title, Card, None) never set a
+// width of their own.
 .bond-pane {
   display: flow-root;
 }
 
-// Module containers (core/containers/*.ascx)
-.bond-module {
+// Stacked panes: one gap between modules, whatever their container. An empty
+// pane (DNNEmptyPane) adds no space.
+.bond-pane--content,
+.bond-pane--sidebar,
+.bond-footer__pane {
+  display: flex;
+  flex-direction: column;
+  gap: var(--bond-module-space);
+}
+
+.bond-pane--content {
   padding: var(--bond-module-space) 0;
 }
 
-.bond-module--fluid {
+.bond-pane--content:where(.DNNEmptyPane) {
   padding: 0;
 }
 
-// Plain modules sit in the editor's flow: their space below must keep
-// collapsing with the module content's own last margin (a <p>, a list), which
-// padding or a pane gap would add on top. The one module-level margin.
-.bond-module--plain {
-  padding: 0;
-  /* stylelint-disable-next-line declaration-property-value-allowed-list -- collapses with module content margins; a gap or padding would change every Plain module on client sites */
-  margin: 0 0 var(--bond-module-space);
+.bond-footer__pane:where(:not(.DNNEmptyPane)) {
+  padding: 0 0 var(--bond-module-space);
 }
 
 // Title container: title and module content stacked with a gap.
@@ -48,36 +55,72 @@
   margin: 0;
 }
 
-// Heading container: the h1 and the module content stacked with a gap.
-.bond-module--heading {
+// In an edge-to-edge pane a titled module keeps the container width.
+:where(.bond-pane--hero, .bond-pane--fluid) .bond-module--titled {
+  padding: var(--bond-module-space) 0;
+}
+
+:where(.bond-pane--hero, .bond-pane--fluid) .bond-module__body {
+  @include make-container();
+}
+
+@each $breakpoint, $max-width in $container-max-widths {
+  @include media-breakpoint-up($breakpoint) {
+    :where(.bond-pane--hero, .bond-pane--fluid) .bond-module__body {
+      max-width: $max-width;
+    }
+  }
+}
+
+// Sidebar layout: a real side bar at the page edge. Stacked on small screens
+// (side bar first); from lg a full-height column beside the page, sticky
+// below the header and scrolling on its own when it is longer than the screen.
+.bond-sidebar-layout {
+  display: grid;
+  flex: 1 0 auto;
+  align-items: start;
+}
+
+.bond-sidebar-layout__aside {
+  background: var(--bond-color-surface);
+  border-block-end: var(--bond-border-width) solid var(--bond-color-border);
+}
+
+.bond-sidebar-layout__inner {
   display: flex;
   flex-direction: column;
   gap: var(--bond-space-4);
+  padding: var(--bond-space-4) calc(var(--bs-gutter-x) * .5);
 }
 
-.bond-module__heading {
-  margin: 0;
-  font-size: var(--bond-h2-size);
-  text-align: center;
-}
-
-// Sidebar layout: stacked on small screens, sidebar + content from lg.
-.bond-sidebar-layout {
-  display: grid;
-  gap: var(--bond-space-5);
-  @include bond-container-padding(var(--bond-module-space));
+.bond-sidebar-layout__content {
+  @include bond-container-padding(0);
 }
 
 @include media-breakpoint-up(lg) {
   .bond-sidebar-layout {
-    grid-template-columns: minmax(12rem, var(--bond-sidebar-width)) minmax(0, 1fr);
+    grid-template-columns: var(--bond-sidebar-width) minmax(0, 1fr);
   }
-}
 
-.bond-sidebar-layout__aside {
-  display: flex;
-  flex-direction: column;
-  gap: var(--bond-space-4);
+  .bond-sidebar-layout__aside {
+    align-self: stretch;
+    border-block-end: 0;
+    border-inline-end: var(--bond-border-width) solid var(--bond-color-border);
+  }
+
+  .bond-sidebar-layout__inner {
+    position: sticky;
+    inset-block-start: var(--bond-header-block-size, 0px);
+    max-block-size: calc(100vh - var(--bond-header-block-size, 0px));
+    max-block-size: calc(100dvh - var(--bond-header-block-size, 0px));
+    padding: var(--bond-space-5) var(--bond-space-4);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+
+  .bond-sidebar-layout__content {
+    padding: 0 var(--bond-space-5);
+  }
 }
 
 // Auth layout: centred card, full viewport height.
@@ -106,6 +149,13 @@
 .bond-auth-layout__brand {
   display: flex;
   justify-content: center;
+}
+
+// The page name as the auth page's h1 (the layout renders it).
+.bond-auth-layout__title {
+  margin: 0;
+  font-size: var(--bond-h2-size);
+  text-align: center;
 }
 
 .bond-auth-layout__logo {

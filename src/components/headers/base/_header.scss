@@ -49,26 +49,32 @@
   @include bond-container-padding(var(--bond-space-2));
 }
 
+// The brand gives way last: on very narrow screens the logo scales down
+// (keeping its proportions) instead of pushing the actions off screen.
 .bond-header__brand {
   display: flex;
-  flex-shrink: 0;
+  flex-shrink: 1;
   align-items: center;
+  min-width: 0;
 }
 
 .bond-header__brand-link {
   display: inline-flex;
   align-items: center;
+  min-width: 0;
   min-height: 2.75rem;
 }
 
 .bond-header__brand-link > *,
 .bond-header__logo {
   width: auto;
+  max-width: 100%;
   max-height: var(--bond-logo-height);
 }
 
 .bond-header__actions {
   display: flex;
+  flex-shrink: 0;
   gap: var(--bond-space-2);
   align-items: center;
 }

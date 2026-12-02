@@ -143,6 +143,59 @@ test.describe('mobile off-canvas menu', () => {
   });
 });
 
+test.describe('header search', () => {
+  test.use({ viewport: { width: 1280, height: 800 } });
+
+  test('icon opens DNN search in a popover under it with the cursor in the field; Escape closes it and returns focus', async ({ page }) => {
+    await open(page, 'article');
+    const toggle = page.locator('.bond-search__toggle');
+    const field = page.locator('#dnn_dnnSearch_txtSearch');
+    await expect(toggle).toHaveAccessibleName('Search');
+    await expect(field).toBeHidden();
+    await toggle.click();
+    // popovertarget exposes aria-expanded to assistive tech (no attribute).
+    expect(await page.locator('#bond-search-panel').evaluate((p) => p.matches(':popover-open'))).toBe(true);
+    await expect(field).toBeFocused();
+    // The panel drops down under the icon, aligned to its end edge, growing
+    // towards the start: it never covers the icon or the menu next to it.
+    const panel = page.locator('#bond-search-panel');
+    const [t, p, f] = await Promise.all([toggle.boundingBox(), panel.boundingBox(), field.boundingBox()]);
+    expect(f.width).toBeGreaterThan(200);
+    expect(p.y).toBeGreaterThanOrEqual(t.y + t.height);
+    expect(Math.abs((p.x + p.width) - (t.x + t.width))).toBeLessThan(2);
+    // The field fits the card with even space at both ends (DNN's size="20"
+    // must not widen it past the card's end).
+    const card = await page.locator('#bond-search-panel').boundingBox();
+    expect(Math.abs((f.x - card.x) - ((card.x + card.width) - (f.x + f.width)))).toBeLessThanOrEqual(1);
+    // DNN's inline init script sits in the panel too: it must not show as text.
+    await expect(page.locator('#bond-search-panel > script')).toBeHidden();
+    await page.keyboard.press('Escape');
+    await expect(field).toBeHidden();
+    await expect(toggle).toBeFocused();
+  });
+});
+
+test.describe('sidebar layout', () => {
+  test.use({ viewport: { width: 1280, height: 800 } });
+
+  test('side bar at the page edge, full height, sticky below the header', async ({ page }) => {
+    await open(page, 'sidebar');
+    const aside = page.locator('.bond-sidebar-layout__aside');
+    const main = page.locator('#bond-main');
+    const [a, m, h] = await Promise.all([aside.boundingBox(), main.boundingBox(), page.locator('.bond-header').boundingBox()]);
+    expect(a.x).toBe(0);
+    expect(m.x).toBeGreaterThanOrEqual(a.x + a.width - 1);
+    expect(a.y).toBeGreaterThanOrEqual(h.y + h.height - 1);
+    expect(a.height).toBeGreaterThanOrEqual(m.height - 1);
+    // Scrolled: the side bar's content stays just below the sticky header.
+    await page.mouse.wheel(0, 250);
+    await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(200);
+    const header = await page.locator('.bond-header').boundingBox();
+    await expect.poll(async () => Math.round((await page.locator('.bond-sidebar-layout__inner').boundingBox()).y - (header.y + header.height))).toBeLessThanOrEqual(1);
+    expect((await page.locator('.bond-sidebar-layout__inner').boundingBox()).y).toBeGreaterThanOrEqual(header.y + header.height - 1);
+  });
+});
+
 test.describe('authentication', () => {
   test.use({ viewport: { width: 1280, height: 800 } });
 
@@ -167,6 +220,30 @@ test.describe('authentication', () => {
       await expect(pass).toHaveAttribute('name', 'dnn$ctr381$Login$Login_DNN$txtPassword');
     });
   }
+
+  test('remember login stays a visible native checkbox when DNN runs its dnnCheckbox plugin', async ({ page }) => {
+    // Emulates dnn.jquery.js: after load, every .dnnForm checkbox without
+    // normalCheckBox is hidden inline and replaced by a sprite span.
+    await page.addInitScript(() => {
+      document.addEventListener('DOMContentLoaded', () => setTimeout(() => {
+        for (const ch of document.querySelectorAll('.dnnForm input[type="checkbox"]')) {
+          if (ch.classList.contains('normalCheckBox')) continue;
+          const sprite = document.createElement('span');
+          sprite.className = 'dnnCheckbox';
+          Object.assign(ch.style, { position: 'absolute', zIndex: '-1', opacity: '0' });
+          ch.after(sprite);
+        }
+      }, 0));
+    });
+    await open(page, 'login');
+    const box = page.locator('input[id$="_chkCookie"]');
+    await page.waitForTimeout(50);
+    await expect(page.locator('.dnnLoginRememberMe .dnnCheckbox')).toHaveCount(0);
+    await expect(box).toHaveCSS('opacity', '1');
+    expect((await box.boundingBox()).width).toBeGreaterThan(10);
+    await page.locator('label[for$="_chkCookie"]').click();
+    await expect(box).toBeChecked();
+  });
 
   test('registration: new-password on both password fields; email is the username when there is no username field', async ({ page }) => {
     await open(page, 'register');

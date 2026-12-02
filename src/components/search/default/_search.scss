@@ -1,56 +1,175 @@
-// Site search around DNN's search skin object:
+// Site search: an icon button that opens DNN's search skin object in a native
+// popover. DNN renders, inside the panel:
 // <span class="searchInputContainer"><input class="NormalTextBox"><a class="dnnSearchBoxClearText"></a></span>
 // <a class="bond-search__button">Search</a>
+// The open panel is a card that drops down under the icon, aligned to its end
+// edge (anchor positioning); on phones it spans the screen under the header.
+// Without anchor positioning it is a bar under the header; without popovers
+// the field shows.
+$bond-search-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m20 20-3.5-3.5'/%3E%3C/svg%3E");
+
 .bond-search {
-  display: none;
+  position: relative;
+  display: flex;
   align-items: center;
 }
 
-@include media-breakpoint-up(md) {
-  .bond-search {
-    display: flex;
+.bond-search__toggle {
+  display: inline-grid;
+  place-items: center;
+  inline-size: 2.75rem;
+  block-size: 2.75rem;
+  padding: 0;
+  color: inherit;
+  cursor: pointer;
+  background: transparent;
+  border: 0;
+  border-radius: var(--bond-radius-pill);
+  anchor-name: --bond-search;
+}
+
+.bond-search__toggle:hover,
+.bond-search:has(:popover-open) .bond-search__toggle {
+  color: var(--bond-color-primary-strong);
+  background: var(--bond-color-surface);
+}
+
+// Single-colour icons: an SVG mask filled with currentcolor, kept visible in
+// forced-colours mode.
+.bond-search__icon,
+.bond-search__button::before {
+  display: block;
+  inline-size: 1.25rem;
+  block-size: 1.25rem;
+  background: currentcolor;
+  mask: $bond-search-icon center / contain no-repeat;
+  forced-color-adjust: none;
+}
+
+.bond-search__button::before {
+  content: "";
+}
+
+.bond-search__panel {
+  inline-size: min(24rem, calc(100vw - 2rem));
+  padding: var(--bond-space-2);
+  margin: 0;
+  overflow: visible;
+  color: var(--bond-color-text);
+  background: var(--bond-color-surface-raised);
+  border: var(--bond-border-width) solid var(--bond-color-border);
+  // A pill like the field inside it, with even padding: the edges run parallel.
+  border-radius: var(--bond-radius-pill);
+  box-shadow: var(--bond-shadow-lg);
+}
+
+.bond-search__panel:popover-open {
+  display: flex;
+}
+
+// Phones: under the header across the screen. From sm under the icon, growing
+// towards the start; flipped when there is no room.
+@supports (position-area: center) {
+  .bond-search__panel {
+    // the gap under the icon is an inset: with position-area insets offset the
+    // panel inside its area; 100% is the area (the viewport without scrollbar)
+    inset: var(--bond-space-2) auto auto;
+    inline-size: calc(100% - var(--bs-gutter-x));
+    position-anchor: --bond-search;
+    position-area: block-end span-all;
+    justify-self: center;
+  }
+
+  @include media-breakpoint-up(sm) {
+    .bond-search__panel {
+      inline-size: min(24rem, calc(100vw - 2rem));
+      position-area: block-end span-inline-start;
+      justify-self: auto;
+      position-try-fallbacks: flip-inline;
+    }
   }
 }
 
-.bond-search .searchInputContainer {
-  position: relative;
-  display: inline-flex;
+@supports not (position-area: center) {
+  .bond-search__panel {
+    inset: var(--bond-header-block-size, 0px) 0 auto;
+    inline-size: auto;
+    padding: var(--bond-space-3) calc(var(--bs-gutter-x) * .5);
+    background: var(--bond-header-bg);
+    border-width: 0 0 var(--bond-border-width);
+    border-color: var(--bond-header-border);
+    border-radius: 0;
+    box-shadow: var(--bond-shadow-md);
+  }
 }
 
-.bond-search .NormalTextBox {
-  width: 12rem;
-  min-height: 2.75rem;
-  padding: .375rem .75rem;
+// Browsers without popovers: no toggle, the field is always there.
+@supports not selector(:popover-open) {
+  .bond-search__toggle {
+    display: none;
+  }
+}
+
+// DNN's wrapper (<span id="..._ClassicSearch">) holds the field and the link:
+// it fills the panel and positions the link at the field's end. Only the span:
+// DNN also puts its inline init <script> in here, which must stay hidden.
+.bond-search__panel > span {
+  position: relative;
+  display: flex;
+  flex: 1 1 auto;
+  align-items: center;
+}
+
+// margin 0: DNN's SearchSkinObjectPreview.css gives this a -3px end margin,
+// which pushed the field out of the card at the end.
+.bond-search__panel .searchInputContainer {
+  position: relative;
+  display: flex;
+  flex: 1 1 auto;
+  margin: 0;
+}
+
+.bond-search__panel .NormalTextBox {
+  inline-size: 100%;
+  min-block-size: 2.75rem;
+  padding: .375rem 3rem .375rem 1rem;
   font: inherit;
-  font-size: var(--bond-font-size-sm);
   color: var(--bond-color-text);
   background: var(--bond-color-surface-raised);
-  border: 1px solid var(--bond-color-input-border);
-  border-radius: var(--bond-radius-pill) 0 0 var(--bond-radius-pill);
+  border: var(--bond-border-width) solid var(--bond-color-input-border);
+  border-radius: var(--bond-radius-pill);
 }
 
-.bond-search .NormalTextBox:focus-visible {
+// One soft ring, as on the form fields; the transparent outline still shows in
+// forced-colours mode.
+.bond-search__panel .NormalTextBox:focus-visible {
   border-color: var(--bond-color-primary-strong);
+  outline: var(--bond-focus-width) solid transparent;
+  box-shadow: var(--bond-focus-ring);
 }
 
-.bond-search .dnnSearchBoxClearText {
+.bond-search__panel .dnnSearchBoxClearText {
   display: none;
 }
 
+// DNN's submit link as an icon inside the field's end; its text ("Search")
+// stays the accessible name. Flex, not grid: in a grid the (font-size 0) text
+// gets a row of its own and pushes the icon up.
 .bond-search .bond-search__button {
-  display: inline-flex;
+  position: absolute;
+  display: flex;
   align-items: center;
-  min-height: 2.75rem;
-  padding: 0 var(--bond-space-3);
-  font-size: var(--bond-font-size-sm);
-  font-weight: var(--bond-font-weight-medium);
-  color: var(--bond-color-on-primary);
+  justify-content: center;
+  inset-block: 0;
+  inset-inline-end: 0;
+  inline-size: 2.75rem;
+  font-size: 0;
+  color: var(--bond-color-primary-strong);
   text-decoration: none;
-  background: var(--bond-color-primary);
-  border-radius: 0 var(--bond-radius-pill) var(--bond-radius-pill) 0;
+  border-radius: var(--bond-radius-pill);
 }
 
 .bond-search .bond-search__button:hover {
-  color: var(--bond-color-on-primary);
-  background: var(--bond-color-primary-hover);
+  color: var(--bond-color-link-hover);
+  background: var(--bond-color-surface);
 }

@@ -8,11 +8,15 @@
   Keep the core pane names (HeroPane, ContentPane, FluidPane, FooterPane) so
   pages can switch layouts without losing modules. Panes must stay direct
   children of the layout - never inside another runat="server" element.
+  Pane widths come from the layout (ContentPane in a .container); modules
+  default to the None container (Title and Card add a title).
 --%>
 <bond:Slot runat="server" ID="bondHeader" Name="header" Folder="headers" Variant="classic" />
 <main id="bond-main" class="bond-main" tabindex="-1">
-  <div id="HeroPane" class="bond-pane bond-pane--hero" runat="server" containertype="G" containername="Bond.Theme" containersrc="Fluid.ascx"></div>
-  <div id="ContentPane" class="bond-pane bond-pane--content" runat="server" containertype="G" containername="Bond.Theme" containersrc="Standard.ascx"></div>
-  <div id="FluidPane" class="bond-pane bond-pane--fluid" runat="server" containertype="G" containername="Bond.Theme" containersrc="Fluid.ascx"></div>
+  <div id="HeroPane" class="bond-pane bond-pane--hero" runat="server" containertype="G" containername="Bond.Theme" containersrc="None.ascx"></div>
+  <div class="container">
+    <div id="ContentPane" class="bond-pane bond-pane--content" runat="server" containertype="G" containername="Bond.Theme" containersrc="None.ascx"></div>
+  </div>
+  <div id="FluidPane" class="bond-pane bond-pane--fluid" runat="server" containertype="G" containername="Bond.Theme" containersrc="None.ascx"></div>
 </main>
 <!--#include file="partials/_footer.ascx" -->

@@ -26,7 +26,7 @@
 // Container titles whose module title is empty or hidden ("Display Title"
 // off): no empty heading for screen readers and no gap. Content-based, so it
 // works for every container; in edit mode DNN keeps the title editable.
-.bond-theme:not(.dnnEditState) :is(.bond-module__title, .bond-module__heading, .bond-card__title):not(:has(> :not(:empty))) {
+.bond-theme:not(.dnnEditState) :is(.bond-module__title, .bond-card__title):not(:has(> :not(:empty))) {
   display: none;
 }
 

@@ -28,7 +28,7 @@ bytes of CSS; that keeps one cacheable stylesheet for every page.
 | `navigation/breadcrumb/default` | DNN breadcrumb, clean markup + schema.org, hidden on top-level pages; separators are hidden from screen readers, long ancestors are cut with an ellipsis and expand on hover/focus |
 | `navigation/subnav/default` | Section navigation for the sidebar layout (labelled by an `<h2>`) |
 | `navigation/language/links` | DNN language links (multilingual sites) |
-| `search/default` | DNN search box in a `<search>` landmark (site search, live results) |
+| `search/default` | Search icon that opens DNN's search box in a native popover that drops down under it (site search, live results; `<search>` landmark) |
 | `hero` | `.bond-hero` markup for HeroPane content; `.bond-hero--blocks` adds the huisstijl colour blocks. Image contract: one `<img class="bond-hero__image">` with `fetchpriority="high"`, never `loading="lazy"`, `srcset` + `sizes="100vw"`, `width`/`height`. `.bond-hero--image` sets `--bond-surface: inverse`, so labels, marks and links inside turn light |
 | `forms` | `.bond-form` helpers on top of Bootstrap forms: errors only after interaction (`:user-invalid`), `.bond-form__error--deferred`, `data-bond-error="<id>"` on a field names its error message (kept in `aria-describedby`/`aria-invalid` by `forms.js`), textareas grow with their content |
 | `ui/brand` | Huisstijl elements for content: `.bond-label` (eyebrow), `.bond-mark` (highlighted keyword), `.bond-facet` (first letter), `.bond-lead`, `.bond-more` (link with arrow) |

@@ -25,26 +25,18 @@ const header = () => box(0, 0, 400, 44, C.wit) + box(20, 15, 46, 14, C.inkt, 'bo
 const footer = () => box(0, 352, 400, 48, C.zand) + lines(20, 368, 120, 2, 12);
 const crumb = (y = 56) => box(20, y, 90, 6, C.abrikoos, 'border-radius:3px');
 const hero = (y, h, full = true) => box(full ? 0 : 20, y, full ? 400 : 360, h, C.zand) + box(full ? 20 : 36, y + 22, 170, 14, C.inkt, 'border-radius:4px') + box(full ? 20 : 36, y + 46, 120, 7, C.lijn, 'border-radius:4px') + box(full ? 20 : 36, y + 64, 66, 18, C.koraal, 'border-radius:9px') + box(full ? 320 : 300, y, full ? 80 : 80, h * 0.7, C.koraal) + box(full ? 290 : 270, y, 30, h * 0.4, C.abrikoos);
-const card = (x, y, w, h) => box(x, y, w, h, C.wit, `outline:2px solid ${C.abrikoos};outline-offset:-2px;border-radius:6px`) + lines(x + 12, y + 14, w - 24, 3, 14);
 
 const LAYOUTS = {
   default: () => header() + crumb() + hero(72, 96, false) + lines(20, 188, 360, 5, 18) + lines(20, 286, 360, 3, 18) + footer(),
-  fullwidth: () => header() + crumb() + hero(72, 110) + lines(20, 200, 360, 4, 18) + box(0, 282, 400, 56, C.zand) + lines(20, 296, 360, 2, 18) + footer(),
-  sidebar: () => header() + crumb() + box(20, 74, 100, 262, C.zand, 'border-radius:6px') + lines(32, 90, 76, 6, 20) + box(136, 74, 160, 14, C.inkt, 'border-radius:4px') + lines(136, 104, 244, 9, 18) + footer(),
-  landing: () => header() + hero(44, 140) + [20, 145, 270].map((x) => card(x, 204, 110, 70)).join('') + box(0, 290, 400, 50, C.koraal) + box(20, 308, 150, 12, C.inkt, 'border-radius:4px') + footer(),
+  sidebar: () => header() + box(0, 44, 104, 308, C.zand) + box(103, 44, 2, 308, C.abrikoos) + box(14, 62, 60, 8, C.inkt, 'border-radius:4px') + lines(14, 84, 76, 5, 20) + box(10, 186, 84, 70, C.wit, `outline:2px solid ${C.abrikoos};outline-offset:-2px;border-radius:5px`) + box(124, 58, 90, 6, C.abrikoos, 'border-radius:3px') + box(124, 78, 160, 14, C.inkt, 'border-radius:4px') + lines(124, 108, 256, 11, 20) + footer(),
   auth: () => box(0, 0, 400, 400, C.zand) + box(110, 60, 180, 280, C.wit, `outline:2px solid ${C.abrikoos};outline-offset:-2px;border-radius:8px`) + box(170, 84, 60, 14, C.inkt, 'border-radius:3px') + box(150, 116, 100, 12, C.inkt, 'border-radius:4px') + [150, 196].map((y) => box(130, y, 140, 26, C.wit, `outline:2px solid #8c7b73;outline-offset:-2px;border-radius:5px`) + box(130, y - 14, 50, 6, C.lijn, 'border-radius:3px')).join('') + box(130, 250, 140, 26, C.koraal, 'border-radius:13px') + box(130, 286, 140, 26, C.wit, `outline:2px solid ${C.koraal};outline-offset:-2px;border-radius:13px`),
   splash: () => box(296, 0, 104, 124, C.koraal) + box(258, 0, 38, 52, C.abrikoos) + box(150, 136, 100, 30, C.inkt, 'border-radius:4px') + box(110, 190, 180, 14, C.inkt, 'border-radius:4px') + lines(130, 218, 140, 2, 16) + box(180, 266, 40, 3, C.koraal, 'border-radius:2px') + box(130, 290, 140, 6, C.lijn, 'border-radius:3px'),
-  blank: () => lines(20, 30, 360, 6, 22) + box(20, 170, 360, 120, C.wit, `outline:2px dashed ${C.lijn};outline-offset:-2px;border-radius:6px`) + lines(20, 312, 360, 3, 22),
 };
 
 // Containers: a page outline (header + footer faded) with the module in focus.
 const page = (inner) => box(0, 0, 400, 40, C.wit) + box(0, 360, 400, 40, C.zand) + inner;
 const CONTAINERS = {
-  Standard: () => page(lines(40, 90, 320, 8, 24)),
   Title: () => page(box(40, 80, 180, 16, C.inkt, 'border-radius:4px') + lines(40, 124, 320, 7, 24)),
-  Heading: () => page(box(40, 76, 260, 28, C.inkt, 'border-radius:5px') + lines(40, 132, 320, 7, 24)),
-  Fluid: () => page(box(0, 76, 400, 248, C.zand) + lines(20, 102, 360, 7, 26)),
-  Plain: () => page(lines(40, 90, 320, 8, 24) + box(36, 80, 328, 200, 'transparent', `outline:2px dashed ${C.lijn};outline-offset:0`)),
   Card: () => page(box(40, 70, 320, 260, C.wit, `outline:3px solid ${C.abrikoos};outline-offset:-3px;border-radius:10px`) + box(64, 96, 150, 16, C.inkt, 'border-radius:4px') + lines(64, 136, 272, 6, 26)),
   None: () => page(lines(40, 90, 320, 8, 24, '#e6ddd6')),
 };

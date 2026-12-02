@@ -24,7 +24,7 @@ desktop and mobile, menu open; keyboard tests; target sizes
 
 All content and navigation are server-rendered (crawlable without JS, tested);
 semantic landmarks; one `h1` per page from content (the theme renders none
-except the auth Heading container); breadcrumb with schema.org
+except the auth layout, which shows the page name as the h1); breadcrumb with schema.org
 `BreadcrumbList`; `lang` from DNN; Open Graph; JSON-LD `Organization` +
 `WebSite` on the home page. DNN owns title, description, canonical URL,
 robots and sitemap: configure them per page (Page Settings > SEO) and per site
@@ -33,7 +33,7 @@ robots and sitemap: configure them per page (Page Settings > SEO) and per site
 ## Performance and Core Web Vitals
 
 - One stylesheet (`skin.css`, ~24 KB brotli) and one deferred script at the end
-  of the page (`theme.js`, ~4.5 KB brotli, budget 4.8 KB); the only head script is 0.2 KB.
+  of the page (`theme.js`, ~4.8 KB brotli, budget 4.9 KB - raised from 4.8 in 2.0.0 for the search focus helper and the auth checkbox fix); the only head script is 0.2 KB.
   Size budgets in `bond.config.json` fail the build (BOND371).
 - Museo Sans (huisstijl) ships self-hosted as woff2 with `font-display: swap`;
   client fonts the same way.

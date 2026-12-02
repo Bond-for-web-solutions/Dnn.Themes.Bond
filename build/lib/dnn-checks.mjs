@@ -35,7 +35,7 @@ const SKIN_OBJECT_PROPS = {
   '~/desktopmodules/ddrmenu/menu.ascx': ['ClientOptions', 'ExcludeNodes', 'IncludeContext', 'IncludeHidden', 'IncludeNodes', 'MenuStyle', 'NodeManipulator', 'NodeSelector', 'NodeXmlPath', 'TemplateArguments'],
 };
 const INCLUDE_PROPS = ['FilePath', 'PathNameAlias', 'Priority', 'ForceProvider'];
-const BOND_CONTROL_PROPS = { 'controls/slot.ascx': ['Name', 'Folder', 'Variant'], 'controls/text.ascx': ['Key', 'Default'], 'controls/theme.ascx': [] };
+const BOND_CONTROL_PROPS = { 'controls/slot.ascx': ['Name', 'Folder', 'Variant'], 'controls/text.ascx': ['Key', 'Default', 'Source'], 'controls/theme.ascx': [] };
 const COMMON_ATTRS = new Set(['runat', 'id', 'enableviewstate', 'visible']);
 
 function attrs(tagText) {
@@ -164,6 +164,11 @@ export function checkAscx({ root, relFile, kind, diag, stagedFiles, cspLevel, ct
       if ((a.runat || '').toLowerCase() !== 'server' || !a.id) continue;
       if (paneIds.has(a.id)) diag.error('BOND314', `Duplicate server id "${a.id}".`, loc(m.index));
       paneIds.set(a.id, PANE_TAGS.has(m[1].toLowerCase()));
+      // A pane's default container must be one this package ships: DNN
+      // otherwise falls back to the site default for every module in it.
+      if (a.containersrc !== undefined && ctx?.containers && (a.containername !== ctx.containerName || !ctx.containers.has(a.containersrc.toLowerCase()))) {
+        diag.error('BOND323', `Pane "${a.id}": containername="${a.containername}" containersrc="${a.containersrc}" is not a container in this package (${ctx.containerName}: ${[...ctx.containers].join(', ')}).`, loc(m.index));
+      }
       if (kind === 'control' && PANE_TAGS.has(m[1].toLowerCase())) {
         diag.error('BOND326', `"${a.id}" looks like a pane, but this is a component/control: DNN only finds panes in the layout itself. Put the pane in the layout next to the slot.`, loc(m.index));
       }
@@ -228,7 +233,9 @@ export function checkAscx({ root, relFile, kind, diag, stagedFiles, cspLevel, ct
         }
       }
       if (src.endsWith('controls/text.ascx') && ctx?.resx) {
-        if (!a.key) diag.error('BOND335', '<bond:Text> needs a Key.', loc(m.index));
+        if (a.source !== undefined) {
+          if (a.source.toLowerCase() !== 'page' || a.key) diag.error('BOND335', '<bond:Text> Source can only be "Page" (the page name), without a Key.', loc(m.index));
+        } else if (!a.key) diag.error('BOND335', '<bond:Text> needs a Key (or Source="Page").', loc(m.index));
         else if (!ctx.resx.has(resxName(a.key))) diag.error('BOND335', `Text key "${a.key}" is not in App_LocalResources/Bond.resx (as "${resxName(a.key)}").`, loc(m.index));
       }
     }

@@ -33,6 +33,13 @@ Limits (DNN rules a theme cannot beat without ids or `!important`):
 installed, and DNN's `!important` left/top on the password strength tooltips.
 DNN's hover-only field help (its icon has `tabindex="-1"`) is hidden;
 `auth.js` shows the help text as a hint below the label instead.
+DNN's `dnnCheckbox` jQuery plugin (dnn.jquery.js) hides every `.dnnForm`
+checkbox/radio inline and draws a sprite instead; the clean slate removes that
+sprite's styling, so `auth.js` opts the auth forms out (DNN's own
+`normalCheckBox`/`normalRadioButton` classes) and undoes a wrap DNN already
+made after a partial postback. The native box stays, in `accent-color`.
+The test fixtures do not run DNN's scripts: `behaviour.spec.mjs` emulates the
+plugin for "Remember login".
 
 What `auth.js` adds, never changing values or submitting:
 
@@ -58,8 +65,9 @@ What `auth.js` adds, never changing values or submitting:
 ## Set up Bond login and registration pages (per site)
 
 1. Create a page **Login** (hidden from the menu), layout `Bond.Theme - auth`,
-   add the **Account Login** module. Its module title becomes the page's `h1`
-   (container *Heading*, the auth layout's default).
+   add the **Account Login** module. The page name is the page's `h1` (the
+   auth layout renders it; modules default to the *None* container). With
+   `?ctl=SendPassword` on that page the h1 stays the page name.
 2. Create a page **Register** (hidden), layout `auth`, add **Account
    Registration**.
 3. Site Settings > Site Behavior > Page Management: *Login Page* = Login,
