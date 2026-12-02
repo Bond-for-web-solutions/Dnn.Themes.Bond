@@ -147,9 +147,12 @@ $auth: ".bond-theme :is(.dnnForm.dnnLogin, .dnnForm.dnnRegistrationForm, .bond-a
   outline-offset: var(--bond-focus-offset);
 }
 
+// Fields get one soft ring, as on the form fields and search; the transparent
+// outline still shows in forced-colours mode.
 #{$auth} :where(input, select, textarea):focus-visible {
   border-color: var(--bond-color-primary-strong);
-  outline-offset: 1px;
+  outline-color: transparent;
+  box-shadow: var(--bond-focus-ring);
 }
 
 // Autofilled fields (autofill-highlight-inputs): the browser's tint stays,
@@ -157,6 +160,10 @@ $auth: ".bond-theme :is(.dnnForm.dnnLogin, .dnnForm.dnnRegistrationForm, .bond-a
 #{$auth} :autofill {
   border-color: var(--bond-color-primary-strong);
   box-shadow: inset 0 0 0 1px var(--bond-color-primary-strong);
+}
+
+#{$auth} :autofill:focus-visible {
+  box-shadow: inset 0 0 0 1px var(--bond-color-primary-strong), var(--bond-focus-ring);
 }
 
 // A field whose DNN validator message is shown (auth.js sets aria-invalid
