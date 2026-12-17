@@ -42,7 +42,7 @@ $auth: ".bond-theme :is(.dnnForm.dnnLogin, .dnnForm.dnnRegistrationForm, .bond-a
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
-  gap: var(--bond-space-4);
+  gap: var(--bond-space-3);
   width: 100%;
   max-width: 28rem;
   /* stylelint-disable-next-line declaration-property-value-allowed-list -- centres DNN's form inside module content we do not own */
@@ -64,7 +64,7 @@ $auth: ".bond-theme :is(.dnnForm.dnnLogin, .dnnForm.dnnRegistrationForm, .bond-a
 #{$auth} div {
   display: flex;
   flex-direction: column;
-  gap: var(--bond-space-4);
+  gap: var(--bond-space-3);
   min-width: 0;
 }
 
@@ -73,8 +73,15 @@ $auth: ".bond-theme :is(.dnnForm.dnnLogin, .dnnForm.dnnRegistrationForm, .bond-a
   gap: var(--bond-space-2);
 }
 
+// The Login / Cancel row: its wrapper drops out of the layout, so the buttons
+// take the form's gap like every other row (DNN's markup stays untouched).
+#{$auth} .dnnFormItem:where(:has(> .dnnPrimaryAction)) {
+  display: contents;
+}
+
 #{$auth} label {
-  font-weight: var(--bond-font-weight-medium);
+  font-size: var(--bond-font-size-sm);
+  font-weight: var(--bond-font-weight-heading);
   cursor: default;
 }
 
@@ -133,13 +140,14 @@ $auth: ".bond-theme :is(.dnnForm.dnnLogin, .dnnForm.dnnRegistrationForm, .bond-a
 #{$auth} select,
 #{$auth} textarea {
   width: 100%;
-  min-height: 2.75rem;
-  padding: .5rem .75rem;
+  min-height: 3.25rem;
+  padding: .5rem 1.25rem;
   font: inherit;
   color: var(--bond-color-text);
   background: var(--bond-color-surface-raised);
-  border: 1px solid var(--bond-color-input-border);
-  border-radius: var(--bond-radius-md);
+  border: 1px solid rgba(var(--bond-color-primary-strong-rgb), .18);
+  border-radius: var(--bond-radius-pill);
+  transition: border-color var(--bond-duration-fast) var(--bond-ease), box-shadow var(--bond-duration-fast) var(--bond-ease);
 }
 
 #{$auth} :focus-visible {
@@ -152,7 +160,7 @@ $auth: ".bond-theme :is(.dnnForm.dnnLogin, .dnnForm.dnnRegistrationForm, .bond-a
 #{$auth} :where(input, select, textarea):focus-visible {
   border-color: var(--bond-color-primary-strong);
   outline-color: transparent;
-  box-shadow: var(--bond-focus-ring);
+  box-shadow: 0 0 0 3px rgba(var(--bond-color-primary-rgb), .45);
 }
 
 // Autofilled fields (autofill-highlight-inputs): the browser's tint stays,
@@ -195,7 +203,9 @@ $auth: ".bond-theme :is(.dnnForm.dnnLogin, .dnnForm.dnnRegistrationForm, .bond-a
   display: inline-flex;
   align-items: center;
   min-block-size: 2.75rem;
+  font-size: var(--bond-font-size-sm);
   font-weight: var(--bond-font-weight-body);
+  color: var(--bond-color-text-muted);
   cursor: pointer;
 }
 
@@ -252,24 +262,59 @@ $auth: ".bond-theme :is(.dnnForm.dnnLogin, .dnnForm.dnnRegistrationForm, .bond-a
 }
 
 // :is(a, button, input) puts the actions above the plain link rule (0,3,1).
-#{$auth} :is(a, button, input):where(.dnnPrimaryAction, .dnnSecondaryAction, .dnnTertiaryAction) {
+// Login / Cancel: full-width pills; primary dark (antraciet), secondary
+// outlined. Tertiary (Reset password) is a centred text link.
+#{$auth} :is(a, button, input):where(.dnnPrimaryAction, .dnnSecondaryAction) {
   @include bond-dnn-action;
+  width: 100%;
+  min-height: 3.5rem;
+  font-weight: var(--bond-font-weight-heading);
 }
 
 #{$auth} .dnnPrimaryAction {
-  @include bond-dnn-action-primary;
+  color: var(--bond-color-surface-raised);
+  background: var(--bond-color-text);
+  border-color: var(--bond-color-text);
 }
 
 #{$auth} .dnnPrimaryAction:where(:hover, :focus-visible) {
-  @include bond-dnn-action-primary-hover;
+  background: color-mix(in oklab, var(--bond-color-text) 88%, var(--bond-color-surface-raised));
+  border-color: color-mix(in oklab, var(--bond-color-text) 88%, var(--bond-color-surface-raised));
 }
 
-#{$auth} :is(a, button, input):where(.dnnSecondaryAction, .dnnTertiaryAction) {
-  @include bond-dnn-action-secondary;
+#{$auth} :is(a, button, input):where(.dnnSecondaryAction) {
+  color: var(--bond-color-text);
+  background: transparent;
+  border-color: var(--bond-color-text);
 }
 
-#{$auth} :is(a, button, input):where(.dnnSecondaryAction, .dnnTertiaryAction):hover {
-  @include bond-dnn-action-secondary-hover;
+#{$auth} :is(a, button, input):where(.dnnSecondaryAction):hover {
+  color: var(--bond-color-surface-raised);
+  background: var(--bond-color-text);
+}
+
+// Reset password: DNN renders it as a secondary action in .dnnLoginActions.
+#{$auth} :is(a, button, input):where(.dnnTertiaryAction, .dnnLoginActions a) {
+  width: auto;
+  min-height: 2.75rem;
+  padding: .5rem;
+  font-size: var(--bond-font-size-sm);
+  font-weight: var(--bond-font-weight-medium);
+  color: var(--bond-color-text-muted);
+  text-decoration: underline;
+  text-decoration-color: currentcolor;
+  background: transparent;
+  border-color: transparent;
+}
+
+#{$auth} :is(a, button, input):where(.dnnTertiaryAction, .dnnLoginActions a):hover {
+  color: var(--bond-color-text);
+  background: transparent;
+}
+
+#{$auth} :where(.dnnLoginActions) ul,
+#{$auth} ul:where(:has(.dnnTertiaryAction)) {
+  justify-content: center;
 }
 
 // DNN's login script marks a clicked action while the postback runs.
@@ -330,7 +375,7 @@ $auth: ".bond-theme :is(.dnnForm.dnnLogin, .dnnForm.dnnRegistrationForm, .bond-a
 
 // Typed text never runs under the toggle (the field keeps its id/name/type swap).
 #{$auth} .bond-password > input {
-  padding: .5rem 3.25rem .5rem .75rem;
+  padding: .5rem 3.5rem .5rem 1.25rem;
 }
 
 #{$auth} .bond-password__toggle {
@@ -340,18 +385,18 @@ $auth: ".bond-theme :is(.dnnForm.dnnLogin, .dnnForm.dnnRegistrationForm, .bond-a
   justify-content: center;
   inset-block: 0;
   inset-inline-end: 0;
-  width: 2.75rem;
+  width: 3.25rem;
   padding: 0;
   color: var(--bond-color-text-muted);
   cursor: pointer;
   background: transparent;
   border: 0;
-  border-start-end-radius: var(--bond-radius-md);
-  border-end-end-radius: var(--bond-radius-md);
+  border-start-end-radius: var(--bond-radius-pill);
+  border-end-end-radius: var(--bond-radius-pill);
 }
 
 #{$auth} .bond-password__toggle:where(:hover) {
-  color: var(--bond-color-primary-strong);
+  color: var(--bond-color-text);
 }
 
 // Single-colour icon: an SVG mask filled with currentcolor. forced-color-adjust

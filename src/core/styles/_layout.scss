@@ -123,14 +123,44 @@
   }
 }
 
-// Auth layout: centred card, full viewport height.
+// Auth layout: logo above a centred card, full viewport height, two soft
+// decorative circles in the corners (pseudo-elements, no markup).
 .bond-auth-layout {
-  display: grid;
-  place-items: center;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--bond-space-5);
+  align-items: center;
+  justify-content: center;
   min-height: 100vh;
   min-height: 100dvh;
-  padding: var(--bond-space-4) var(--bond-space-3);
-  background: var(--bond-color-surface);
+  padding: var(--bond-space-5) var(--bond-space-3);
+  overflow: hidden;
+  background: var(--bond-color-bg);
+  isolation: isolate;
+}
+
+.bond-auth-layout::before,
+.bond-auth-layout::after {
+  position: absolute;
+  z-index: -1;
+  inline-size: clamp(10rem, 25vw, 24rem);
+  aspect-ratio: 1;
+  pointer-events: none;
+  content: "";
+  border-radius: 50%;
+}
+
+.bond-auth-layout::before {
+  inset: -8rem auto auto -6rem;
+  background: color-mix(in oklab, var(--bond-color-primary-soft) 60%, transparent);
+  border: .25rem solid var(--bond-color-primary-soft);
+}
+
+.bond-auth-layout::after {
+  inset: auto -6rem -8rem auto;
+  background: color-mix(in oklab, var(--bond-color-text-muted) 15%, transparent);
+  border: .25rem solid color-mix(in oklab, var(--bond-color-text-muted) 60%, transparent);
 }
 
 .bond-auth-layout__card {
@@ -138,12 +168,12 @@
   flex-direction: column;
   gap: var(--bond-space-4);
   width: 100%;
-  max-width: 30rem;
-  padding: clamp(1.5rem, 1rem + 3vw, 2.5rem);
+  max-width: 28rem;
+  padding: clamp(1.5rem, 1rem + 3vw, 3rem);
   background: var(--bond-card-bg);
-  border: var(--bond-border-width) solid var(--bond-card-border);
-  border-radius: var(--bond-radius-card);
-  box-shadow: var(--bond-shadow-card);
+  border: var(--bond-border-width) solid rgba(var(--bond-color-primary-strong-rgb), .18);
+  border-radius: var(--bond-radius-lg);
+  box-shadow: 0 .5rem 1.5rem rgba(var(--bond-color-text-rgb), .08);
 }
 
 .bond-auth-layout__brand {
@@ -151,7 +181,7 @@
   justify-content: center;
 }
 
-// The page name as the auth page's h1 (the layout renders it).
+// The page name as the auth page's h1 (visually hidden: the logo is the visual title).
 .bond-auth-layout__title {
   margin: 0;
   font-size: var(--bond-h2-size);

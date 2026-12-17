@@ -66,13 +66,14 @@ What `auth.js` adds, never changing values or submitting:
 
 1. Create a page **Login** (hidden from the menu), layout `Bond.Theme - auth`,
    add the **Account Login** module. The page name is the page's `h1` (the
-   auth layout renders it; modules default to the *None* container). With
+   auth layout renders it visually hidden: the logo is the visual title;
+   modules default to the *None* container). With
    `?ctl=SendPassword` on that page the h1 stays the page name.
 2. Create a page **Register** (hidden), layout `auth`, add **Account
    Registration**.
 3. Site Settings > Site Behavior > Page Management: *Login Page* = Login,
    *Registration Page* = Register. DNN's login/register links now go there.
-4. Optional: Site Settings > Appearance > Logo — shown on top of the card.
+4. Optional: Site Settings > Appearance > Logo — shown above the card.
 
 Without step 3, DNN shows its login control inside the current page's layout
 (`?ctl=login`). It is styled too, but that view has no `h1` (DNN replaces the
