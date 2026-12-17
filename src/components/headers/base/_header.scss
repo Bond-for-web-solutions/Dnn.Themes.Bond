@@ -136,7 +136,7 @@
   font-weight: var(--bond-font-weight-medium);
   color: var(--bond-header-link);
   background: transparent;
-  border: 1px solid var(--bond-header-border);
+  border: 1px solid transparent; // transparent, not 0: still drawn in forced-colours mode
   border-radius: var(--bond-radius-md);
   cursor: pointer;
   scale: 1;
@@ -148,7 +148,6 @@
 
 .bond-header__toggle:hover {
   color: var(--bond-header-link-active);
-  border-color: currentcolor;
 }
 
 .bond-header__toggle:active {

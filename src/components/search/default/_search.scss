@@ -31,7 +31,6 @@ $bond-search-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/
 .bond-search__toggle:hover,
 .bond-search:has(:popover-open) .bond-search__toggle {
   color: var(--bond-color-primary-strong);
-  background: var(--bond-color-surface);
 }
 
 // Single-colour icons: an SVG mask filled with currentcolor, kept visible in
@@ -167,9 +166,4 @@ $bond-search-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/
   color: var(--bond-color-primary-strong);
   text-decoration: none;
   border-radius: var(--bond-radius-pill);
-}
-
-.bond-search .bond-search__button:hover {
-  color: var(--bond-color-link-hover);
-  background: var(--bond-color-surface);
 }
